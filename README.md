@@ -23,7 +23,7 @@ npm run preview
 
 ## Memperbarui data
 
-`scripts/build_data.py` membaca keluaran Phase 3 dan sumber HIT lalu menulis `public/data/dashboard.json` serta `public/data/metadata.json`. Jalankan validasi setelah setiap perubahan sumber. Panduan lengkap ada di [`docs/DATA_UPDATE_GUIDE.md`](docs/DATA_UPDATE_GUIDE.md).
+`scripts/pipeline/refresh_all.py` membaca workbook privat dari `data/raw/`, menjalankan seluruh pipeline, dan menulis staging sebelum promosi ke `public/data/`. Jalankan validasi setelah setiap perubahan sumber. Panduan lengkap ada di [`docs/DATA_UPDATE_GUIDE.md`](docs/DATA_UPDATE_GUIDE.md).
 
 Snapshot saat ini: 917 komponen, 892 proyek teridentifikasi, 1.279 relasi proyek–personel, dan Rp53.214.620.193 total dashboard.
 

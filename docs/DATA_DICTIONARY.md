@@ -7,7 +7,7 @@
 | `Research_Income_Tracker_2024_2025.xlsx` | Tracker pendanaan penelitian 2024–2025. |
 | `Master Data Author UMS.xlsx` | Master resmi UniID, nama, fakultas, prodi, dan atribut author. |
 | `Data HIT.xlsx` / `data mybima.xlsx` | Ajuan HIT; pipeline memakai sheet `1_Ajuan` pada `data mybima.xlsx`. |
-| `PHASE3_FRACTIONAL_ATTRIBUTION_REVISION/` | Komponen, proyek, relasi, dan QA hasil transformasi. |
+| `data/processed/phase3/` | Komponen, proyek, relasi, dan QA hasil transformasi yang dibuat pipeline terintegrasi. |
 
 ## Level komponen (`components`)
 

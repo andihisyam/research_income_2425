@@ -3,13 +3,10 @@
 ```text
 Excel tracker + master author + data HIT/MyBIMA
         ↓
-PHASE3_FRACTIONAL_ATTRIBUTION_REVISION
-  project_components.csv
-  project_level.csv
-  project_lecturer_links.csv
-  qa_metrics.json
+scripts/pipeline/phase3_revision.py
+  data/processed/phase3/
         ↓
-scripts/build_data.py
+scripts/pipeline/build_dashboard_data.py
         ↓
 public/data/dashboard.json
 public/data/metadata.json
@@ -52,4 +49,4 @@ scripts/eda/generate_deep_eda.py
 docs/figure EDA/ + docs/EDA_RESEARCH_INCOME.md
 ```
 
-Tidak ada tahap produksi yang membaca `../PHASE3_FRACTIONAL_ATTRIBUTION_REVISION/`. Folder eksternal hanya menjadi sumber historis yang diaudit; pipeline yang dipindahkan menulis seluruh intermediate output ke `data/processed/`.
+Tidak ada tahap produksi yang membaca folder eksternal historis. Pipeline yang dipindahkan menulis seluruh intermediate output ke `data/processed/`.

@@ -2,7 +2,7 @@
 
 ## Data dan rekonsiliasi
 
-- [ ] `npm run data:build` berhasil.
+- [ ] `npm run data:refresh-all -- --input-dir data/raw --reference-dir data/reference` berhasil.
 - [ ] `npm run data:validate` berhasil.
 - [ ] Tracker/non-HIT = Rp46.545.945.693, jika sumber yang sama digunakan.
 - [ ] HIT = Rp6.668.674.500, jika sumber yang sama digunakan.

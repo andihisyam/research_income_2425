@@ -19,7 +19,10 @@ Versi runtime aktual tidak dipatok di `package.json`; gunakan Node.js dan Python
 
 ```bash
 npm install
-npm run data:build
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+npm run data:refresh-all -- --input-dir data/raw --reference-dir data/reference
 npm run data:validate
 npm test
 npm run build
@@ -35,13 +38,14 @@ Pinia memuat `./data/dashboard.json`. `filteredValue` menghitung KPI, `groupWeig
 
 ## Pipeline yang sudah dikonsolidasi
 
-Tahap produksi tidak lagi mengimpor `../PHASE3_FRACTIONAL_ATTRIBUTION_REVISION/`. Kode yang dibutuhkan telah diadaptasi ke `scripts/pipeline/` dan menggunakan input/output yang dapat dikonfigurasi:
+Tahap produksi tidak lagi mengimpor folder eksternal historis. Kode yang dibutuhkan telah diadaptasi ke `scripts/pipeline/` dan menggunakan input/output yang dapat dikonfigurasi:
 
 - `phase3_revision.py`: essential matching, grouping, relasi, atribusi, QA.
 - `build_dashboard_data.py`: essential dashboard JSON + HIT builder.
 - `validate_inputs.py`: required workbook/sheet/column preflight.
 - `validate_dashboard_data.py`: financial and identity regression checks.
 - `refresh_all.py`: staging-first orchestration.
+- `promote_staging.py`: promosi snapshot tervalidasi tanpa rebuild, dengan rollback jika penyalinan gagal.
 
 Script eksplorasi/form verifikasi lama yang bergantung pada absolute path tidak dimigrasikan sebagai tahap produksi. Jika diperlukan untuk audit manual, jalankan dari sumber historis secara terpisah.
 

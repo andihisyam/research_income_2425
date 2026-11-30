@@ -5,7 +5,7 @@
 Pipeline dashboard sebelumnya membaca:
 
 ```text
-../PHASE3_FRACTIONAL_ATTRIBUTION_REVISION/
+data/processed/phase3/
 ```
 
 `build_data.py` lama langsung mengharapkan folder tersebut, termasuk CSV komponen, project-level, relasi dosen–proyek, QA metrics, dan analisis fakultas.
@@ -76,6 +76,24 @@ Pipeline terintegrasi dijalankan menggunakan input sumber yang sama dengan snaps
 
 Perbandingan struktur menunjukkan `components`, `projects`, `annual`, dan `facultyProfiles` staging sama dengan snapshot produksi. Perbedaan checksum file JSON hanya berasal dari metadata waktu pembuatan/source mtime; nilai dan struktur data utama sama.
 
+## Rekonsiliasi master resmi
+
+`pembersihan_data_dosen.xlsx` dibandingkan langsung dengan `Master Data Author UMS.xlsx` berdasarkan UniID, nama, fakultas, dan prodi.
+
+Hasil pada input tervalidasi saat ini:
+
+- Baris cleaned master: 822.
+- Baris master resmi: 837.
+- UniID cleaned yang tidak ada di master resmi: 0.
+- UniID master resmi yang tidak ada di cleaned workbook: 0.
+- Perbedaan nama/fakultas/prodi pada UniID yang sama: 0.
+
+Pemeriksaan ini sekarang dijalankan oleh `scripts/validation/reconcile_master_sources.py` sebelum matching. Jika ada perbedaan, pipeline berhenti dan tidak mengubah mapping production.
+
+## Override historis
+
+`user_confirmed_name_overrides.csv` dan `user_confirmed_project_name_overrides.csv` wajib tersedia di `data/reference/`. Keduanya tidak disimpan ke Git karena dapat memuat data identitas, tetapi pipeline tidak lagi menganggap ketiadaannya aman: pipeline berhenti dengan error yang jelas. Pada clean run memakai input approved, kedua file tersebut hadir dan QA Phase 3 melaporkan 14 override ID tanpa missing override ID.
+
 ## Status keamanan produksi
 
 - Uji migrasi dilakukan dalam staging.
@@ -83,6 +101,8 @@ Perbandingan struktur menunjukkan `components`, `projects`, `annual`, dan `facul
 - Tidak ada source workbook pribadi yang dipindahkan ke repository.
 - Pipeline menolak file wajib yang hilang atau kolom wajib yang berubah.
 - Pipeline tidak memiliki referensi absolute path atau folder Phase 3 eksternal pada tahap produksi.
+- Promosi diuji melalui `promote_staging.py`; script mempromosikan snapshot staging yang sudah divalidasi tanpa rebuild dan memiliki rollback protection.
+- `--no-historical-regression` diuji untuk future authorized updates: integrity validation tetap berjalan tanpa memaksa angka historical baseline.
 
 ## Blocker yang masih perlu dikelola mentor
 

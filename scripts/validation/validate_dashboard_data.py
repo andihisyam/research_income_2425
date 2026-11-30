@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 import json
+import argparse
 from collections import Counter, defaultdict
 from pathlib import Path
 import os
+ap=argparse.ArgumentParser(); ap.add_argument('--expected-file',default=str(Path(os.environ.get('PIPELINE_REFERENCE_DIR',Path(__file__).resolve().parents[2]/'data/reference'))/'approved_baseline.json')); args=ap.parse_args()
+expected_config=json.loads(Path(args.expected_file).read_text())
 dashboard_path=Path(os.environ.get('PIPELINE_DASHBOARD_JSON',Path(__file__).resolve().parents[2]/'public/data/dashboard.json')).resolve()
 d=json.loads(dashboard_path.read_text())
-expected={2024:28184773665,2025:25029846528}
+expected={int(y):v for y,v in expected_config['annual'].items()}
 by_year=defaultdict(int); by_cat=defaultdict(int)
 for c in d['components']:
     by_year[c['year']]+=c['value']; by_cat[(c['year'],c['category'])]+=c['value']
 for y,v in expected.items():
     assert by_year[y]==v, (y,by_year[y],v)
     assert sum(vv for (yy,_),vv in by_cat.items() if yy==y)==v
-assert sum(by_year.values())==53214620193
+assert sum(by_year.values())==expected_config['dashboardTotal']
 assert all(a['total']==expected[a['year']] for a in d['annual'])
 assert len({p['projectId'] for p in d['projects']})==len(d['projects'])
 assert len({c['componentId'] for c in d['components']})==len(d['components'])
@@ -29,7 +32,7 @@ if source_links:
     assert any(x['UniID']=='USER-ARIS-PURWANTO' and x['matched_name']=='Aris Purwanto' for x in source_links)
     assert not any(x['UniID']=='sp239' and 'Aris Purwanto' in x['matched_name'] for x in source_links)
 allocated=d['qa']['fraction_matched']+d['qa']['fraction_unallocated']+d['qa']['projects_without_names_value']
-assert abs(allocated-46545945693)<1
+assert abs(allocated-expected_config['trackerTotal'])<1
 attribution_people=[x for p in d['projects'] for x in p['people'] if x['matched'] or x['matchStatus']=='APPROVED_PENDING_MASTER']
 mapped_dashboard=sum(x['fractionalValue'] for x in attribution_people)
 assert abs(mapped_dashboard-d['qa']['fraction_matched'])<0.01
@@ -39,7 +42,7 @@ assert d['qa']['fraction_unallocated']==0
 pending=[x for x in attribution_people if x['matchStatus']=='APPROVED_PENDING_MASTER']
 assert len(pending)==2 and {x['pendingUniID'] for x in pending}=={'Rsd554'}
 assert all(not x['matched'] and x['faculty']=='FK' and x['prodi']=='Kedokteran' for x in pending)
-assert sum(x['fractionalValue'] for x in pending)==15000000
+assert sum(x['fractionalValue'] for x in pending)==expected_config['raafikaAttribution']
 project_by_id={p['projectId']:p for p in d['projects']}
 def fk_share(project):
     if project.get('ownerFaculty'): return 1 if project['ownerFaculty']=='FK' else 0
@@ -47,7 +50,7 @@ def fk_share(project):
 fk_total=sum(c['value']*fk_share(project_by_id[c['projectId']]) for c in d['components'])
 assert abs(fk_total-1447877060)<0.01
 fk_kedokteran=sum(x['fractionalValue'] for p in d['projects'] for x in p['people'] if (x['matched'] or x['matchStatus']=='APPROVED_PENDING_MASTER') and x['faculty']=='FK' and x['prodi']=='Kedokteran')
-assert abs(fk_kedokteran-15000000)<0.01
+assert abs(fk_kedokteran-expected_config['raafikaAttribution'])<0.01
 lab_projects=[p for p in d['projects'] if p['manager']=='Laboratorium']
 assert len(lab_projects)==24 and all(p.get('ownerFaculty') and p.get('ownerProdi') for p in lab_projects)
 assert all(p['ownerProdi']=='FKIP' or p['ownerProdi'].startswith('Program Studi ') for p in lab_projects)
@@ -61,7 +64,7 @@ hit=json.loads((dashboard_path.parent/'hit_projects.json').read_text())
 assert len(hit)==178
 assert {x['year'] for x in hit}=={2024,2025}
 assert {x['status'] for x in hit}=={'Disetujui','Laporan','Monev','Revisi Laporan','Selesai'}
-assert sum(x['approvedValue'] for x in hit)==6668674500
+assert sum(x['approvedValue'] for x in hit)==expected_config['hitTotal']
 hit_counts=Counter((x['year'],x['status']) for x in hit)
 assert hit_counts==Counter({
     (2024,'Disetujui'):40,(2024,'Laporan'):23,(2024,'Monev'):19,

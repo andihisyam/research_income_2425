@@ -228,7 +228,7 @@ HIT diperlakukan sebagai pendanaan Non-Industri dan dipetakan langsung ke fakult
 Pipeline menggunakan keluaran dari folder:
 
 ```text
-../PHASE3_FRACTIONAL_ATTRIBUTION_REVISION/
+data/processed/phase3/
 ```
 
 File penting:
@@ -449,7 +449,7 @@ npm run preview
 ### Build data dan validasi
 
 ```bash
-npm run data:build
+npm run data:refresh-all -- --input-dir data/raw --reference-dir data/reference
 npm run data:validate
 ```
 
