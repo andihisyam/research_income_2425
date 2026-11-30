@@ -20,8 +20,10 @@ import {
   filteredValue,
   fundingDimensionMatch,
   interactiveBarStates,
+  isAttributionPerson,
   pct,
   rpFull,
+  rpCompact,
   rpShort,
   unitShare,
   type Filters,
@@ -88,7 +90,7 @@ const contextual = computed(
   () => s.filters.faculty !== "Semua" || s.filters.prodi !== "Semua",
 );
 const kpiLabel = computed(() =>
-  contextual.value ? "Pendanaan Unit Terpilih" : "Total Pendapatan Penelitian",
+  contextual.value ? "Pendanaan Unit Terpilih" : "Total Pendanaan Penelitian",
 );
 const yoy = computed(() => {
   if (!s.data || s.filters.year !== 2025) return null;
@@ -172,7 +174,7 @@ const annualModalProjects = computed(() => {
           : project.people
               .filter(
                 (x) =>
-                  x.matched &&
+                  isAttributionPerson(x) &&
                   (scope.faculty === "Semua" || x.faculty === scope.faculty) &&
                   (scope.prodi === "Semua" || x.prodi === scope.prodi),
               )
@@ -239,7 +241,7 @@ const rankingOption = computed(() => {
       confine: true,
       formatter: (p: any[]) => `${p[0].name}<br>${rpFull(p[0].value)}`,
     },
-    grid: { left: 150, right: 28, top: 8, bottom: 28 },
+    grid: { left: 150, right: 82, top: 8, bottom: 28 },
     xAxis: {
       type: "value",
       axisLabel: { formatter: (v: number) => rpShort(v).replace("Rp", "") },
@@ -261,6 +263,15 @@ const rankingOption = computed(() => {
           borderRadius: [0, 5, 5, 0],
         },
         ...interactiveBarStates,
+        label: {
+          show: true,
+          position: "right",
+          distance: 8,
+          rotate: 0,
+          align: "left",
+          verticalAlign: "middle",
+          formatter: (p: any) => rpCompact(p.value),
+        },
       },
     ],
   };
@@ -297,7 +308,7 @@ const sourceModalProjects = computed(() => {
           : project.people
               .filter(
                 (x) =>
-                  x.matched &&
+                  isAttributionPerson(x) &&
                   (s.filters.faculty === "Semua" ||
                     x.faculty === s.filters.faculty) &&
                   (s.filters.prodi === "Semua" || x.prodi === s.filters.prodi),
@@ -369,7 +380,7 @@ const facultyRows = computed(() => {
       continue;
     }
     for (const x of p.people) {
-      if (!x.matched) continue;
+      if (!isAttributionPerson(x)) continue;
       if (
         (s.filters.faculty === "Semua" || x.faculty === s.filters.faculty) &&
         (s.filters.prodi === "Semua" || x.prodi === s.filters.prodi)
@@ -393,7 +404,7 @@ const facultyOption = computed(() => {
       formatter: (p: any) =>
         `${p.name}<br>${rpFull(p.value)}<br><small>Klik untuk membuka detail fakultas</small>`,
     },
-    grid: { left: 120, right: 24, top: 8, bottom: 28 },
+    grid: { left: 120, right: 82, top: 8, bottom: 28 },
     xAxis: {
       type: "value",
       axisLabel: { formatter: (v: number) => rpShort(v).replace("Rp", "") },
@@ -405,6 +416,15 @@ const facultyOption = computed(() => {
         data: d.map((x) => x.value),
         itemStyle: { color: "#5b7f37", borderRadius: [0, 5, 5, 0] },
         ...interactiveBarStates,
+        label: {
+          show: true,
+          position: "right",
+          distance: 8,
+          rotate: 0,
+          align: "left",
+          verticalAlign: "middle",
+          formatter: (p: any) => rpCompact(p.value),
+        },
       },
     ],
   };
@@ -429,7 +449,7 @@ const topProjectOption = computed(() => {
       axisPointer: { type: "shadow" },
       formatter: (p: any[]) => `${p[0].name}<br>${rpFull(p[0].value)}`,
     },
-    grid: { left: 180, right: 26, top: 8, bottom: 28 },
+    grid: { left: 180, right: 92, top: 8, bottom: 28 },
     xAxis: {
       type: "value",
       axisLabel: { formatter: (v: number) => rpShort(v).replace("Rp", "") },
@@ -445,6 +465,15 @@ const topProjectOption = computed(() => {
         data: d.map((x) => ({ value: x.value, projectId: x.projectId })),
         itemStyle: { color: "#176448", borderRadius: [0, 5, 5, 0] },
         ...interactiveBarStates,
+        label: {
+          show: true,
+          position: "right",
+          distance: 8,
+          rotate: 0,
+          align: "left",
+          verticalAlign: "middle",
+          formatter: (p: any) => rpCompact(p.value),
+        },
       },
     ],
   };
@@ -528,7 +557,7 @@ function exportCsv() {
       "Kategori",
       "Unit Pengelola",
       "Nilai Pendanaan",
-      "Personel Internal",
+      "Dosen internal",
     ],
     ...filteredTable.value.map((p) => [
       p.year,
@@ -877,6 +906,7 @@ function clear(k: string) {
             ><span v-if="x.faculty || x.prodi">{{
               [x.faculty, x.prodi].filter(Boolean).join(" · ")
             }}</span>
+            <small v-if="x.matchStatus === 'APPROVED_PENDING_MASTER'">Disetujui — menunggu masuk Master Data (UniID pending: {{ x.pendingUniID }})</small>
           </li>
           <li v-if="!s.selectedProject.people.length">
             Tidak ada nama internal pada sumber.

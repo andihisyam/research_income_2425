@@ -1,6 +1,8 @@
-# Dasbor Monitoring Pendapatan Penelitian UMS
+# Dasbor Research Income UMS
 
-Aplikasi statis Vue 3 untuk memantau baseline pendapatan penelitian UMS 2024–2025. Antarmuka hanya memiliki dua rute: **Dasbor** dan **Metadata**.
+Aplikasi statis Vue 3 untuk memantau pendanaan penelitian UMS 2024–2025. Dashboard membaca snapshot JSON yang dibangun dari tracker penelitian, master author, dan integrasi HIT.
+
+Dokumentasi serah-terima lengkap tersedia di [`docs/README.md`](docs/README.md). Mulai dari [Ringkasan Eksekutif](docs/EXECUTIVE_SUMMARY.md), lalu baca [EDA](docs/EDA_RESEARCH_INCOME.md), [Metodologi](docs/METHODOLOGY.md), dan [Panduan Pembaruan Data](docs/DATA_UPDATE_GUIDE.md).
 
 ## Menjalankan
 
@@ -21,17 +23,17 @@ npm run preview
 
 ## Memperbarui data
 
-`scripts/build_data.py` selalu membaca keluaran terbaru pada `../PHASE3_FRACTIONAL_ATTRIBUTION_REVISION/` dan menulis ulang `public/data/dashboard.json` serta `metadata.json`. File Excel sumber tidak diubah. Jalankan kembali build bila file revisi berubah.
+`scripts/build_data.py` membaca keluaran Phase 3 dan sumber HIT lalu menulis `public/data/dashboard.json` serta `public/data/metadata.json`. Jalankan validasi setelah setiap perubahan sumber. Panduan lengkap ada di [`docs/DATA_UPDATE_GUIDE.md`](docs/DATA_UPDATE_GUIDE.md).
 
-Snapshot final sumber berisi 726 proyek, 757 komponen, dan 1.338 relasi proyek–personel secara keseluruhan. Dasbor rupiah hanya memuat baris yang masuk baseline Aggregated: 714 proyek teridentifikasi, 739 komponen baseline, dan 1.279 relasi pada proyek baseline. Istilah **proyek teridentifikasi** dipakai karena deduplikasi lintas seluruh sumber belum dibuktikan independen.
+Snapshot saat ini: 917 komponen, 892 proyek teridentifikasi, 1.279 relasi proyek–personel, dan Rp53.214.620.193 total dashboard.
 
 ## Semantik penting
 
-- KPI institusi menjumlah komponen baseline satu kali.
-- Saat fakultas/prodi aktif, KPI berlabel atribusi proporsional dan bukan total institusi.
-- Nilai proyek terkait bukan pendapatan pribadi.
-- DPPM ditampilkan sebagai label sumber tercatat; dashboard tidak menyimpulkan DPPM sebagai pemberi dana akhir.
-- CSV diekspor pada level proyek dan tidak memuat NIDN atau ID internal.
+- KPI institusi menjumlah komponen satu kali.
+- Fakultas/prodi menggunakan atribusi fraksional atau owner unit langsung.
+- Nilai proyek penuh bukan pendapatan pribadi.
+- HIT dan laboratorium tetap masuk total melalui owner unit yang tercatat.
+- Raafika pending-master tidak masuk populasi UniID master atau participation rate.
 - Snapshot bersifat statis, bukan waktu nyata.
 
-Lihat `docs/` untuk kamus data, pemetaan sumber, QA, dan review screenshot.
+Lihat [`docs/README.md`](docs/README.md) untuk seluruh dokumentasi, EDA, checklist, dan keterbatasan.

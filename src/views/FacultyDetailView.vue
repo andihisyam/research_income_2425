@@ -3,11 +3,10 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { RouterLink, useRoute } from "vue-router";
 import { use } from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
-import { BarChart, RadarChart } from "echarts/charts";
+import { BarChart } from "echarts/charts";
 import {
   GridComponent,
   LegendComponent,
-  RadarComponent,
   TooltipComponent,
 } from "echarts/components";
 import InteractiveChart from "../components/InteractiveChart.vue";
@@ -16,10 +15,13 @@ import {
   adaptiveCategoryChartHeight,
   hasScrollBelow,
   interactiveBarStates,
+  isAttributionPerson,
   normalizedBarPercent,
   rpFull,
   rpShort,
+  rpCompact,
   displayProdiName,
+  facultyName,
   type Component,
   type Project,
   type Person,
@@ -29,10 +31,8 @@ import "../faculty.css";
 use([
   CanvasRenderer,
   BarChart,
-  RadarChart,
   GridComponent,
   LegendComponent,
-  RadarComponent,
   TooltipComponent,
 ]);
 const route = useRoute();
@@ -41,12 +41,14 @@ const faculty = computed(() =>
   decodeURIComponent(String(route.params.code || "")),
 );
 
+const facultyLabel = computed(() => facultyName(faculty.value));
+
 function shareFor(p: Project, code: string) {
   if (p.ownerFaculty) return p.ownerFaculty === code ? 1 : 0;
   if (!p.value) return 0;
   return (
     p.people
-      .filter((x) => x.matched && x.faculty === code)
+      .filter((x) => isAttributionPerson(x) && x.faculty === code)
       .reduce((sum, x) => sum + x.fractionalValue, 0) / p.value
   );
 }
@@ -121,7 +123,7 @@ const prodiRows = computed(() => {
       continue;
     }
     for (const x of p.people) {
-      if (!x.matched || x.faculty !== faculty.value) continue;
+      if (!isAttributionPerson(x) || x.faculty !== faculty.value) continue;
       const r = map.get(x.prodi) || {
         value: 0,
         projects: new Set(),
@@ -181,7 +183,7 @@ const annualModalProjects = computed(() => {
         project.ownerProdi
           ? [project.ownerProdi]
           : project.people
-              .filter((x) => x.matched && x.faculty === faculty.value)
+              .filter((x) => isAttributionPerson(x) && x.faculty === faculty.value)
               .map((x) => x.prodi)
               .filter(Boolean);
       return {
@@ -241,17 +243,6 @@ const labs = computed(() =>
     .filter((p) => p.manager === "Laboratorium")
     .sort((a, b) => b.value - a.value),
 );
-function rpCompact(n: number) {
-  const a = Math.abs(n),
-    sign = n < 0 ? "−" : "";
-  if (a >= 1e9)
-    return `${sign}Rp${(a / 1e9).toLocaleString("id-ID", { maximumFractionDigits: 1 })} M`;
-  if (a >= 1e6)
-    return `${sign}Rp${(a / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`;
-  if (a >= 1e3)
-    return `${sign}Rp${(a / 1e3).toLocaleString("id-ID", { maximumFractionDigits: 1 })} rb`;
-  return sign + rpFull(a);
-}
 function shortProdiLabel(name: string) {
   const clean = name.replace(/^Program Studi\s+/i, "").trim();
   const max = 24;
@@ -343,7 +334,7 @@ const prodiOption = computed(() => {
         return `<b>${name}</b><br>${params.map((p) => `${p.marker}${rpFull(p.value)}`).join("<br>")}`;
       },
     },
-    grid: { left: 270, right: 82, top: 22, bottom: 28 },
+    grid: { left: 270, right: 92, top: 22, bottom: 28 },
     xAxis: {
       type: "value",
       axisLabel: { formatter: (v: number) => rpShort(v).replace("Rp", "") },
@@ -378,7 +369,7 @@ const prodiOption = computed(() => {
       {
         query: { maxWidth: 650 },
         option: {
-          grid: { left: 150, right: 56 },
+          grid: { left: 150, right: 78 },
           yAxis: { axisLabel: { width: 130 } },
         },
       },
@@ -402,7 +393,7 @@ const selectedProdiProjects = computed(() => {
           : null;
       const attribution = project.people
         .filter(
-          (x) => x.matched && x.faculty === faculty.value && x.prodi === name,
+          (x) => isAttributionPerson(x) && x.faculty === faculty.value && x.prodi === name,
         )
         .reduce((sum, x) => sum + x.fractionalValue, 0);
       return attribution > 0 ? { project, attribution } : null;
@@ -470,7 +461,7 @@ const sourceModalProjects = computed(() => {
         project.ownerProdi
           ? [project.ownerProdi]
           : project.people
-              .filter((x) => x.matched && x.faculty === faculty.value)
+              .filter((x) => isAttributionPerson(x) && x.faculty === faculty.value)
               .map((x) => x.prodi)
               .filter(Boolean);
       return {
@@ -524,7 +515,7 @@ const sourceOption = computed(() => {
       confine: true,
       formatter: (p: any[]) => `${p[0].name}<br>${rpFull(p[0].value)}`,
     },
-    grid: { left: 165, right: 24, top: 8, bottom: 28 },
+    grid: { left: 165, right: 82, top: 8, bottom: 28 },
     xAxis: {
       type: "value",
       axisLabel: { formatter: (v: number) => rpShort(v).replace("Rp", "") },
@@ -540,164 +531,18 @@ const sourceOption = computed(() => {
         data: d.map((x) => x.value),
         itemStyle: { color: "#2d6a8a", borderRadius: [0, 5, 5, 0] },
         ...interactiveBarStates,
+        label: {
+          show: true,
+          position: "right",
+          distance: 8,
+          rotate: 0,
+          align: "left",
+          verticalAlign: "middle",
+          formatter: (p: any) => rpCompact(p.value),
+        },
       },
     ],
   };
-});
-function median(values: number[]) {
-  const x = values.filter(Number.isFinite).sort((a, b) => a - b);
-  if (!x.length) return 0;
-  const m = Math.floor(x.length / 2);
-  return x.length % 2 ? x[m] : (x[m - 1] + x[m]) / 2;
-}
-function rawMetrics(code: string) {
-  const ps = s.data?.projects.filter((p) => shareFor(p, code) > 0) || [];
-  const persons = uniquePeople(code);
-  const roster = s.data?.facultyProfiles?.find((x) => x.faculty === code);
-  const all = roster?.allLecturers || persons.length || 1;
-  let total = 0,
-    industry = 0;
-  for (const p of ps) {
-    const share = shareFor(p, code);
-    for (const c of projectComponents.value.get(p.projectId) || []) {
-      total += c.value * share;
-      if (c.category === "Industri") industry += c.value * share;
-    }
-  }
-  const h = persons
-    .map((x) => x.hIndex)
-    .filter((x): x is number => x !== null && x !== undefined);
-  const recent = persons.reduce(
-    (sum, x) => sum + (x.paper2024 || 0) + (x.paper2025 || 0),
-    0,
-  );
-  return {
-    fundingPerLecturer: total / all,
-    participation: persons.length / all,
-    medianH: median(h),
-    papersPerLecturer: recent / all,
-    projectsPerLecturer: ps.length / all,
-    industryShare: total ? industry / total : 0,
-  };
-}
-const facultyCodes = computed(
-  () =>
-    s.data?.facultyProfiles
-      ?.map((x) => x.faculty)
-      .filter((x) => x && x !== "Not in 822 master") || [],
-);
-const selectedRaw = computed(() => rawMetrics(faculty.value));
-const metricKeys = [
-  "fundingPerLecturer",
-  "participation",
-  "medianH",
-  "papersPerLecturer",
-  "projectsPerLecturer",
-  "industryShare",
-] as const;
-function percentile(value: number, values: number[]) {
-  if (!values.length) return 0;
-  return Math.round(
-    (values.filter((x) => x <= value).length / values.length) * 100,
-  );
-}
-const radarScores = computed(() =>
-  metricKeys.map((k) =>
-    percentile(
-      selectedRaw.value[k],
-      facultyCodes.value.map((code) => rawMetrics(code)[k]),
-    ),
-  ),
-);
-const medianRadarScores = computed(() =>
-  metricKeys.map((k) => {
-    const raw = facultyCodes.value.map((code) => rawMetrics(code)[k]);
-    return percentile(median(raw), raw);
-  }),
-);
-const radarOption = computed(() => ({
-  tooltip: {},
-  legend: { bottom: 0, data: [faculty.value, "Median UMS"] },
-  radar: {
-    center: ["50%", "46%"],
-    radius: "66%",
-    splitNumber: 5,
-    indicator: [
-      { name: "Dana / dosen", max: 100 },
-      { name: "Partisipasi", max: 100 },
-      { name: "Median h-index", max: 100 },
-      { name: "Publikasi / dosen", max: 100 },
-      { name: "Proyek / dosen", max: 100 },
-      { name: "Share industri", max: 100 },
-    ],
-    axisName: { color: "#33443c", fontSize: 11 },
-    splitArea: { areaStyle: { color: ["#f7faf8", "#eef5f1"] } },
-  },
-  series: [
-    {
-      type: "radar",
-      data: [
-        {
-          value: radarScores.value,
-          name: faculty.value,
-          areaStyle: { color: "#17644855" },
-          lineStyle: { color: "#176448" },
-          itemStyle: { color: "#176448" },
-        },
-        {
-          value: medianRadarScores.value,
-          name: "Median UMS",
-          areaStyle: { color: "#64748b22" },
-          lineStyle: { color: "#64748b", type: "dashed" },
-          itemStyle: { color: "#64748b" },
-        },
-      ],
-    },
-  ],
-}));
-const radarTable = computed(() => [
-  [
-    "Pendanaan per dosen",
-    rpFull(selectedRaw.value.fundingPerLecturer),
-    radarScores.value[0],
-  ],
-  [
-    "Participation rate",
-    `${(selectedRaw.value.participation * 100).toLocaleString("id-ID", { maximumFractionDigits: 1 })}%`,
-    radarScores.value[1],
-  ],
-  [
-    "Median h-index",
-    selectedRaw.value.medianH.toLocaleString("id-ID", {
-      maximumFractionDigits: 1,
-    }),
-    radarScores.value[2],
-  ],
-  [
-    "Publikasi 2024–2025 per dosen",
-    selectedRaw.value.papersPerLecturer.toLocaleString("id-ID", {
-      maximumFractionDigits: 2,
-    }),
-    radarScores.value[3],
-  ],
-  [
-    "Proyek terlibat per dosen",
-    selectedRaw.value.projectsPerLecturer.toLocaleString("id-ID", {
-      maximumFractionDigits: 2,
-    }),
-    radarScores.value[4],
-  ],
-  [
-    "Share pendapatan industri",
-    `${(selectedRaw.value.industryShare * 100).toLocaleString("id-ID", { maximumFractionDigits: 1 })}%`,
-    radarScores.value[5],
-  ],
-]);
-const capacityExtremes = computed(() => {
-  const sorted = [...radarTable.value].sort(
-    (a, b) => Number(b[2]) - Number(a[2]),
-  );
-  return { highest: sorted[0], lowest: sorted[sorted.length - 1] };
 });
 const labMaximum = computed(() =>
   Math.max(0, ...labs.value.map((project) => project.value)),
@@ -719,15 +564,14 @@ const topLabUnit = computed(() => {
   <div v-else class="faculty-detail">
     <div class="faculty-breadcrumb">
       <RouterLink to="/">Dasbor</RouterLink><span>›</span
-      ><strong>{{ faculty }}</strong>
+      ><strong>{{ facultyLabel }}</strong>
     </div>
     <section class="faculty-hero">
       <div>
         <span class="eyebrow">RINGKASAN FAKULTAS</span>
-        <h1>{{ faculty }}</h1>
+        <h1>{{ facultyLabel }}</h1>
         <p>
-          Ringkasan pendanaan, program studi, proyek, personel, laboratorium,
-          dan kapasitas riset.
+          Ringkasan pendanaan, program studi, proyek, personel, dan laboratorium.
         </p>
       </div>
       <RouterLink class="back-dashboard" to="/">← Kembali ke dasbor</RouterLink>
@@ -735,7 +579,7 @@ const topLabUnit = computed(() => {
 
     <section class="faculty-kpis">
       <article>
-        <span>Total pendanaan</span
+        <span>Total pendanaan penelitian</span
         ><strong>{{ rpShort(componentValue.total) }}</strong
         ><small
           >{{
@@ -744,36 +588,36 @@ const topLabUnit = computed(() => {
                 s.data.annual.reduce((a, b) => a + b.total, 0)) *
               100
             ).toLocaleString("id-ID", { maximumFractionDigits: 1 })
-          }}% dari institusi</small
+          }}% dari total pendanaan penelitian UMS</small
         >
       </article>
       <article>
         <span>Proyek / catatan</span
         ><strong>{{ projects.length.toLocaleString("id-ID") }}</strong
-        ><small>{{ prodiRows.length }} program studi terlibat</small>
+        ><small>Melibatkan {{ prodiRows.length }} program studi</small>
       </article>
       <article>
-        <span>Personel terlibat</span
+        <span>Dosen yang terlibat</span
         ><strong>{{ people.length.toLocaleString("id-ID") }}</strong
-        ><small>{{ allLecturers }} dosen dalam roster</small>
+        ><small>{{ allLecturers }} dosen di {{ facultyLabel }}</small>
       </article>
       <article>
-        <span>Participation rate</span
+        <span>Tingkat keterlibatan dosen</span
         ><strong
           >{{
             (participation * 100).toLocaleString("id-ID", {
               maximumFractionDigits: 1,
             })
           }}%</strong
-        ><small>Personel terlibat ÷ roster fakultas</small>
+        ><small>{{ people.length }} dari {{ allLecturers }} dosen terlibat</small>
       </article>
       <article>
-        <span>Pendapatan laboratorium</span
+        <span>Pendanaan dari laboratorium</span
         ><strong>{{ rpShort(componentValue.laboratory) }}</strong
-        ><small>{{ labs.length }} catatan laboratorium</small>
+        ><small>Berasal dari {{ labs.length }} catatan laboratorium</small>
       </article>
       <article>
-        <span>Pendapatan industri</span
+        <span>Pendanaan dari industri</span
         ><strong>{{ rpShort(componentValue.industry) }}</strong
         ><small
           >{{
@@ -783,7 +627,7 @@ const topLabUnit = computed(() => {
                   100
                 ).toLocaleString("id-ID", { maximumFractionDigits: 1 })
               : 0
-          }}% dari fakultas</small
+          }}% dari total pendanaan penelitian {{ facultyLabel }}</small
         >
       </article>
     </section>
@@ -854,59 +698,6 @@ const topLabUnit = computed(() => {
           @click="openAnnualModal"
         />
       </article>
-      <article class="card radar-values experiment-card">
-        <div class="section-head">
-          <div>
-            <h2>Indikator Kapasitas Riset</h2>
-            <p>Nilai dan posisi relatif setiap indikator</p>
-          </div>
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Indikator</th>
-              <th>Nilai</th>
-              <th>Posisi relatif</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="r in radarTable" :key="String(r[0])">
-              <td>{{ r[0] }}</td>
-              <td>{{ r[1] }}</td>
-              <td class="relative-position-cell">
-                <div class="mini-bar-row">
-                  <div class="mini-bar-track" aria-hidden="true">
-                    <span
-                      :style="{ width: `${normalizedBarPercent(Number(r[2]), 100)}%` }"
-                    ></span>
-                  </div>
-                  <b>{{ r[2] }}/100</b>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="experiment-summary">
-          <span>Rentang posisi relatif</span>
-          <strong>
-            Tertinggi: {{ capacityExtremes.highest?.[0] }}
-            ({{ capacityExtremes.highest?.[2] }}/100)
-          </strong>
-          <small>
-            Terendah: {{ capacityExtremes.lowest?.[0] }}
-            ({{ capacityExtremes.lowest?.[2] }}/100)
-          </small>
-        </div>
-      </article>
-      <article class="card chart-card">
-        <div class="section-head">
-          <div>
-            <h2>Profil Kapasitas Riset</h2>
-            <p>Perbandingan indikator utama fakultas</p>
-          </div>
-        </div>
-        <InteractiveChart class="radar-chart" :option="radarOption" />
-      </article>
       <article v-if="labs.length" class="card chart-card experiment-card">
         <div class="section-head">
           <div>
@@ -970,7 +761,7 @@ const topLabUnit = computed(() => {
       <h2>{{ displayProdiName(selectedProdiName) }}</h2>
       <div class="prodi-modal-summary">
         <div>
-          <span>Total pendanaan</span
+          <span>Total pendanaan penelitian</span
           ><strong>{{ rpFull(selectedProdiRow?.value || 0) }}</strong>
         </div>
         <div>
@@ -1045,7 +836,7 @@ const topLabUnit = computed(() => {
       <h2>{{ selectedSourceName }}</h2>
       <div class="prodi-modal-summary">
         <div>
-          <span>Total pendanaan</span
+          <span>Total pendanaan penelitian</span
           ><strong>{{ rpFull(sourceModalTotal) }}</strong>
         </div>
         <div>
@@ -1129,7 +920,7 @@ const topLabUnit = computed(() => {
       </h2>
       <div class="prodi-modal-summary">
         <div>
-          <span>Total pendanaan</span
+          <span>Total pendanaan penelitian</span
           ><strong>{{ rpFull(annualModalTotal) }}</strong>
         </div>
         <div>

@@ -120,10 +120,6 @@
 .faculty-chart {
   height: 360px;
 }
-.radar-chart {
-  height: 420px;
-}
-.radar-values table,
 .faculty-detail table {
   width: 100%;
   border-collapse: collapse;
@@ -166,21 +162,9 @@
 .strength-note span {
   font-size: 13px;
 }
-.radar-values {
-  min-width: 0;
-}
 .experiment-card {
   display: flex;
   flex-direction: column;
-}
-.relative-position-cell {
-  width: 42%;
-}
-.mini-bar-row {
-  display: grid;
-  grid-template-columns: minmax(70px, 1fr) auto;
-  gap: 9px;
-  align-items: center;
 }
 .mini-bar-track {
   height: 7px;
@@ -458,7 +442,5 @@
   .faculty-chart {
     height: 330px;
   }
-  .radar-chart {
-    height: 380px;
-  }
+
 }

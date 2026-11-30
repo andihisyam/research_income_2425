@@ -1,5 +1,5 @@
 {
-  "refreshDate": "2026-11-26T11:17:04+07:00",
+  "refreshDate": "2026-11-27T14:37:46+07:00",
   "sources": [
     "Research Income _ Januari - Desember 24 dan 25.xlsx",
     "Research_Income_Tracker_2024_2025.xlsx",
@@ -23,7 +23,8 @@
     }
   ],
   "coverage": {
-    "matchedFraction": 44916955478.0,
+    "matchedFraction": 44901955478.0,
+    "approvedPendingMaster": 15000000.0,
     "unallocatedFraction": 0.0,
     "withoutInternalNames": 1628990215.0
   },
@@ -31,6 +32,7 @@
     "Snapshot statis, bukan data waktu nyata.",
     "DPPM dapat mencerminkan unit/program yang tercatat; pemberi dana akhir tidak disimpulkan tanpa verifikasi.",
     "Pendanaan proyek dipetakan secara proporsional melalui personel internal; pendapatan laboratorium dan HIT dipetakan langsung melalui program studi/unit pemilik yang tercatat pada sumber.",
+    "Identitas berstatus APPROVED_PENDING_MASTER dapat masuk atribusi unit yang dikonfirmasi mentor, tetapi tidak dihitung sebagai UniID master atau participation rate.",
     "Tahun HIT mengikuti tahun pada Tgl Ajuan, sama dengan Pivot Table 1 pada data mybima.xlsx.",
     "Jumlah proyek adalah proyek teridentifikasi dengan pengelompokan konservatif, bukan klaim deduplikasi universal."
   ]

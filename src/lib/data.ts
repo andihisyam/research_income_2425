@@ -7,6 +7,7 @@ export interface Person {
   personType: string;
   matchStatus: string;
   matched: boolean;
+  pendingUniID?: string | null;
   fractionalValue: number;
   hIndex?: number | null;
   scholarlyOutput?: number | null;
@@ -14,6 +15,8 @@ export interface Person {
   paper2024?: number | null;
   paper2025?: number | null;
 }
+export const isAttributionPerson = (person: Person) =>
+  person.matched || person.matchStatus === "APPROVED_PENDING_MASTER";
 export interface Component {
   componentId: string;
   projectId: string;
@@ -56,6 +59,22 @@ export interface FacultyProfile {
   participationRate: number;
   medianFractional: number;
 }
+export const facultyNames: Record<string, string> = {
+  FAI: "Fakultas Agama Islam",
+  FEB: "Fakultas Ekonomi dan Bisnis",
+  FF: "Fakultas Farmasi",
+  FG: "Fakultas Geografi",
+  FHIP: "Fakultas Hukum dan Ilmu Politik",
+  FIK: "Fakultas Ilmu Kesehatan",
+  FK: "Fakultas Kedokteran",
+  FKG: "Fakultas Kedokteran Gigi",
+  FKI: "Fakultas Komunikasi dan Informatika",
+  FKIP: "Fakultas Keguruan dan Ilmu Pendidikan",
+  FT: "Fakultas Teknik",
+  Fapsi: "Fakultas Psikologi",
+};
+export const facultyName = (code: string) => facultyNames[code] || code;
+
 export interface DashboardData {
   generatedAt: string;
   sourceRevisionMtime: string;
@@ -107,6 +126,15 @@ export const rpShort = (n: number) => {
     return `${sign}Rp${(a / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 2 })} juta`;
   return sign + rpFull(a);
 };
+export const rpCompact = (n: number) => {
+  const a = Math.abs(n), sign = n < 0 ? "−" : "";
+  const format = (value: number, suffix: string) =>
+    `${sign}Rp${value.toLocaleString("id-ID", { maximumFractionDigits: 1 })}${suffix}`;
+  if (a >= 1e9) return format(a / 1e9, " M");
+  if (a >= 1e6) return format(a / 1e6, " jt");
+  if (a >= 1e3) return format(a / 1e3, " rb");
+  return sign + rpFull(a);
+};
 export const pct = (n: number) =>
   `${n < 0 ? "−" : ""}${Math.abs(n).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 export const displayProdiName = (name: string) =>
@@ -155,7 +183,7 @@ export function unitShare(p: Project, f: Filters) {
     p.people
       .filter(
         (x) =>
-          x.matched &&
+          isAttributionPerson(x) &&
           (f.faculty === "Semua" || x.faculty === f.faculty) &&
           (f.prodi === "Semua" || x.prodi === f.prodi),
       )

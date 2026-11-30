@@ -4,12 +4,13 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "data:build": "python3 scripts/build_data.py",
-    "data:validate": "python3 scripts/validate_data.py",
+    "data:build": "python3 scripts/pipeline/refresh_all.py --promote",
+    "data:validate": "python3 scripts/validation/validate_dashboard_data.py",
     "dev": "vite --host 0.0.0.0",
     "test": "vitest run",
     "build": "vue-tsc --noEmit && vite build",
     "build:refresh-data": "npm run data:build && npm run data:validate && npm run build",
+    "data:refresh-all": "python3 scripts/pipeline/refresh_all.py",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
