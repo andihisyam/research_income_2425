@@ -118,13 +118,16 @@ HIT bukan koreksi terhadap tracker. HIT adalah sumber pendanaan tambahan yang su
 
 ### Pipeline
 
-- `scripts/build_data.py`
-  - membaca keluaran Phase 3;
-  - membaca data HIT/MyBIMA;
-  - membangun komponen, proyek, personel, dan profil fakultas;
-  - menulis JSON produksi.
+- `scripts/pipeline/refresh_all.py`
+  - menjalankan input validation, master reconciliation, matching, build, dan staging validation.
 
-- `scripts/validate_data.py`
+- `scripts/pipeline/phase3_revision.py`
+  - membangun komponen, proyek, relasi personel, atribusi fraksional, dan QA.
+
+- `scripts/pipeline/build_dashboard_data.py`
+  - mengintegrasikan intermediate output dan HIT menjadi JSON staging.
+
+- `scripts/validation/validate_integrity.py` dan `scripts/validation/validate_dashboard_data.py`
   - memvalidasi total tahunan;
   - memvalidasi kategori;
   - memvalidasi ID unik;
@@ -159,7 +162,8 @@ HIT bukan koreksi terhadap tracker. HIT adalah sumber pendanaan tambahan yang su
 Figure EDA:
 
 - `docs/figure EDA/`
-- `docs/charts/` sebagai salinan kompatibilitas.
+
+`docs/figure EDA/` adalah satu-satunya direktori figure canonical.
 
 Script EDA:
 
@@ -223,9 +227,9 @@ Nilai yang digunakan adalah `Dana Disetujui`.
 
 HIT diperlakukan sebagai pendanaan Non-Industri dan dipetakan langsung ke fakultas/prodi yang tercatat pada ajuan.
 
-### Keluaran Phase 3
+### Intermediate pipeline
 
-Pipeline menggunakan keluaran dari folder:
+Pipeline membuat intermediate output di:
 
 ```text
 data/processed/phase3/
@@ -240,7 +244,7 @@ File penting:
 - `REVISED_ANALYSIS/faculty_analysis.csv`
 - `MATCHING_QA/qa_metrics.json`
 
-Folder Phase 3 berada di luar repository dashboard. Saat migrasi, mentor harus memastikan folder ini tersedia atau menyediakan snapshot input yang setara.
+Folder tersebut dibuat otomatis dari workbook privat dan override identitas; tidak membutuhkan folder eksternal historis.
 
 ---
 
@@ -410,7 +414,7 @@ EDA dapat dibuat ulang dengan:
 python3 scripts/eda/generate_deep_eda.py
 ```
 
-Script tersebut membaca snapshot JSON dan keluaran Phase 3. Script tidak mengubah JSON produksi.
+Script tersebut membaca snapshot JSON dan intermediate pipeline. Script tidak mengubah JSON produksi.
 
 ---
 
@@ -548,8 +552,8 @@ Poin wajib:
 
 ## 12. Masalah yang masih harus diperhatikan mentor
 
-1. **Phase 3 berada di luar repository.**
-   Repository belum sepenuhnya mandiri untuk regenerasi data tanpa folder eksternal tersebut.
+1. **Workbook sumber dan override identitas bersifat privat.**
+   Repository menyediakan pipeline dan placeholder, tetapi mentor harus menaruh input approved secara lokal sebelum regenerasi.
 
 2. **personKey–UniID belum eksplisit di JSON.**
    Audit identitas harus menggunakan CSV relasi dan master resmi.

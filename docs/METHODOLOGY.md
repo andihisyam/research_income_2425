@@ -22,7 +22,7 @@ Kontribusi HIT saat ini Rp6.668.674.500. Integrasi ini menjelaskan selisih antar
 
 ## Identitas
 
-Matching dilakukan upstream pada keluaran Phase 3. Snapshot memakai nama, fakultas, prodi, dan status hasil relasi tersebut. Validasi handover tambahan membandingkan UniID, nama, fakultas, dan prodi langsung dengan sheet `Master Data Author UMS`.
+Matching dilakukan oleh `scripts/pipeline/phase3_revision.py` dari workbook matching dan override historis. Snapshot memakai nama, fakultas, prodi, dan status hasil relasi tersebut. Pipeline juga membandingkan UniID, nama, fakultas, dan prodi langsung dengan sheet `Master Data Author UMS` sebelum matching.
 
 Raafika memiliki status `APPROVED_PENDING_MASTER`, pending UniID `Rsd554`, FK, dan Kedokteran. Nilai Rp15 juta boleh masuk atribusi unit yang sudah dikonfirmasi, tetapi tidak dihitung sebagai UniID master atau denominator participation rate.
 

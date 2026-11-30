@@ -8,8 +8,8 @@
 - `src/lib/data.ts`: tipe data, format rupiah, filter, `unitShare`, agregasi.
 - `src/stores/dashboard.ts`: pemuatan JSON dan computed state Pinia.
 - `src/components/InteractiveChart.vue`: pembungkus ECharts dan interaksi klik.
-- `scripts/build_data.py`: Excel/CSV Phase 3 → JSON.
-- `scripts/validate_data.py`: validasi snapshot.
+- `scripts/pipeline/build_dashboard_data.py`: intermediate pipeline + HIT → JSON staging.
+- `scripts/validation/validate_dashboard_data.py`: validasi snapshot dan historical regression.
 - `public/data/`: snapshot yang disajikan browser.
 - `tests/aggregation.test.ts`: pengujian agregasi TypeScript.
 

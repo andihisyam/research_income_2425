@@ -1,6 +1,6 @@
 # EDA Riset Pendapatan UMS — Deep Dive
 
-Analisis ini menggunakan snapshot aktual `public/data/dashboard.json` dan keluaran Phase 3 yang tersedia di luar repository. Unit analisis dibedakan secara eksplisit: **proyek** untuk distribusi proyek, **komponen** untuk rekonsiliasi keuangan, dan **relasi proyek–personel** untuk keterlibatan serta atribusi.
+Analisis ini menggunakan snapshot aktual `public/data/dashboard.json` dan intermediate `data/processed/phase3/` yang dibuat pipeline terintegrasi. Unit analisis dibedakan secara eksplisit: **proyek** untuk distribusi proyek, **komponen** untuk rekonsiliasi keuangan, dan **relasi proyek–personel** untuk keterlibatan serta atribusi.
 
 ## 1. Struktur dataset dan kualitas data
 
@@ -18,7 +18,7 @@ Pada level proyek, field kosong: `subject` 0/892, `program` 0/892, `people` 202/
 
 Relasi cardinality: rata-rata 1.03 komponen per proyek dan 1.43 relasi per proyek. Proyek multi-personel: 354 (39.7%). Proyek lintas fakultas berdasarkan daftar unit: 76.
 
-Matching identitas dari relasi sumber: 490 UniID tercatat sebagai existing master pada CSV relasi. Audit lanjutan membedakan 491 cocok langsung, 8 approved di luar master, 1 pending-master, dan 8 entri tanpa UniID. Nilai atribusi delapan entri tanpa UniID adalah Rp0.
+Matching identitas dari relasi sumber: 0 UniID tercatat sebagai existing master pada CSV relasi. Audit lanjutan membedakan 491 cocok langsung, 8 approved di luar master, 1 pending-master, dan 8 entri tanpa UniID. Nilai atribusi delapan entri tanpa UniID adalah Rp0.
 
 ## 2. Distribusi pendanaan
 

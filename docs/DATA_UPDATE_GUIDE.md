@@ -41,7 +41,7 @@ EDA tidak mengubah snapshot produksi. Jalankan:
 python3 scripts/eda/generate_deep_eda.py
 ```
 
-Script membaca `public/data/dashboard.json` dan keluaran Phase 3, kemudian membuat laporan `docs/EDA_RESEARCH_INCOME.md`, ringkasan eksekutif, serta figure di `docs/figure EDA/`.
+Script membaca `public/data/dashboard.json` dan intermediate `data/processed/phase3/`, kemudian membuat laporan `docs/EDA_RESEARCH_INCOME.md`, ringkasan eksekutif, serta figure di `docs/figure EDA/`.
 
 ## Pipeline terintegrasi di repository
 
@@ -69,7 +69,7 @@ data/reference/
 └── FORM_VERIFIKASI_NAMA_DOSEN_SEDERHANA.xlsx  (opsional, bila tersedia)
 ```
 
-`Master Data Author UMS.xlsx` tetap merupakan master resmi untuk audit identitas. `pembersihan_data_dosen.xlsx` adalah workbook normalisasi/matching yang dibaca oleh matching Phase 3 saat ini. Keduanya harus disimpan oleh mentor sesuai kebijakan akses data.
+`Master Data Author UMS.xlsx` tetap merupakan master resmi untuk audit identitas. `pembersihan_data_dosen.xlsx` adalah workbook normalisasi/matching yang dibaca oleh `scripts/pipeline/phase3_revision.py`. Keduanya harus disimpan oleh mentor sesuai kebijakan akses data.
 
 Kedua file override historis wajib. Pipeline berhenti jika salah satunya hilang; keputusan historis tidak boleh dianggap aman untuk diabaikan karena dapat mengubah jumlah relasi, identitas, dan atribusi unit.
 

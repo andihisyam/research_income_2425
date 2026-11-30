@@ -7,8 +7,8 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter, PercentFormatter
 
 ROOT=Path(__file__).resolve().parents[2]
-DOCS=ROOT/'docs'; FIG=DOCS/'figure EDA'; LEGACY=DOCS/'charts'
-FIG.mkdir(parents=True,exist_ok=True); LEGACY.mkdir(exist_ok=True)
+DOCS=ROOT/'docs'; FIG=DOCS/'figure EDA'
+FIG.mkdir(parents=True,exist_ok=True)
 D=json.loads((ROOT/'public/data/dashboard.json').read_text())
 C=D['components']; P=D['projects']; PEOPLE=[x for p in P for x in p.get('people',[])]
 PM={p['projectId']:p for p in P}
@@ -38,7 +38,7 @@ def fmt_rp(x,pos):
     if abs(x)>=1e6:return f'Rp{x/1e6:.0f} jt'
     return f'Rp{x/1e3:.0f} rb'
 def save(fig,name):
-    fig.tight_layout(); fig.savefig(FIG/name,dpi=180,bbox_inches='tight'); shutil.copy2(FIG/name,LEGACY/name); plt.close(fig)
+    fig.tight_layout(); fig.savefig(FIG/name,dpi=180,bbox_inches='tight'); plt.close(fig)
 def bar(labels,vals,title,name,color='#176448',horizontal=False):
     fig,ax=plt.subplots(figsize=(10,6))
     if horizontal:
@@ -111,13 +111,18 @@ sens=[]
 for n in [0,1,5,10]:
     remain=vals[n:]; sens.append({'scenario':'Baseline' if n==0 else f'Tanpa Top {n}','total':sum(remain),'mean':statistics.mean(remain),'projects':len(remain)})
 bar([x['scenario'] for x in sens],[x['total'] for x in sens],'Sensitivitas total terhadap outlier','outlier_sensitivity.png','#8c564b')
+# Backward-compatible names retained in the single canonical figure directory.
+bar([str(y) for y in years],[annual[y]['total'] for y in years],'Total pendanaan per tahun','annual_total.png')
+bar([x[0] for x in rank[:10]],[x[1] for x in rank[:10]],'10 sumber pendanaan terbesar','top_sources.png','#2d6a8a',True)
+fac10=sorted(fac.items(),key=lambda x:x[1],reverse=True); bar([x[0] for x in fac10],[x[1] for x in fac10],'Pendanaan berdasarkan fakultas','faculty_funding.png','#5b7f37',True)
+hist(proj_vals,'Distribusi nilai proyek','project_distribution.png')
 
 outliers=[p for p in P if p['value']>pctl(proj_vals,75)+1.5*(pctl(proj_vals,75)-pctl(proj_vals,25))]
 status=Counter(x.get('matchStatus') for x in PEOPLE); pending=[x for x in PEOPLE if x.get('matchStatus')=='APPROVED_PENDING_MASTER']
 # markdown
 md=f'''# EDA Riset Pendapatan UMS — Deep Dive
 
-Analisis ini menggunakan snapshot aktual `public/data/dashboard.json` dan keluaran Phase 3 yang tersedia di luar repository. Unit analisis dibedakan secara eksplisit: **proyek** untuk distribusi proyek, **komponen** untuk rekonsiliasi keuangan, dan **relasi proyek–personel** untuk keterlibatan serta atribusi.
+Analisis ini menggunakan snapshot aktual `public/data/dashboard.json` dan intermediate `data/processed/phase3/` yang dibuat pipeline terintegrasi. Unit analisis dibedakan secara eksplisit: **proyek** untuk distribusi proyek, **komponen** untuk rekonsiliasi keuangan, dan **relasi proyek–personel** untuk keterlibatan serta atribusi.
 
 ## 1. Struktur dataset dan kualitas data
 
@@ -259,7 +264,7 @@ Fakultas/prodi menggunakan atribusi fraksional atau owner unit langsung. Ini buk
 
 ## Perhatian mentor
 
-- Pastikan lokasi keluaran Phase 3 tersedia saat migrasi.
+- Pastikan workbook privat dan override identitas tersedia di `data/raw/` dan `data/reference/` saat migrasi.
 - Selesaikan kebijakan personKey–UniID agar audit downstream tidak hanya bergantung pada CSV relasi.
 - Pertahankan exception Raafika dan jangan memasukkannya ke populasi 822 UniID resmi sebelum master diperbarui.
 - Gunakan grafik di `docs/figure EDA/` untuk membaca outlier, konsentrasi, dan pergeseran distribusi, bukan hanya KPI total.

@@ -9,5 +9,5 @@
 - Raafika masih `APPROVED_PENDING_MASTER`; nilai Rp15 juta masuk atribusi unit yang dikonfirmasi tetapi tidak masuk populasi UniID resmi.
 - Audit master menemukan 491 identitas cocok langsung, 8 identitas approved di luar master, 1 pending-master, dan 8 entri tanpa UniID yang belum dapat dipastikan sebagai dosen. Nilai atribusi kelompok terakhir Rp0 pada snapshot.
 - `personKey` adalah kunci internal/tampilan yang dibuat pipeline. Hubungan setiap `personKey` ke UniID resmi belum menjadi field eksplisit di `dashboard.json`; validasi UniID harus memakai CSV relasi dan workbook master.
-- Sumber Phase 3 berada di luar repository. Untuk migrasi mandiri, path sumber atau proses ekspor sumber harus disiapkan terlebih dahulu.
+- Workbook sumber dan override identitas tetap disediakan secara lokal karena privasi; pipeline terintegrasi tidak membutuhkan folder eksternal historis.
 - Snapshot produksi tidak boleh diubah hanya untuk membuat angka terlihat sama; setiap perbedaan harus ditelusuri ke komponen, proyek, dan relasi sumber.

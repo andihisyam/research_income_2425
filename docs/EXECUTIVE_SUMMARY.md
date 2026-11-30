@@ -19,7 +19,7 @@ Fakultas/prodi menggunakan atribusi fraksional atau owner unit langsung. Ini buk
 
 ## Perhatian mentor
 
-- Pastikan lokasi keluaran Phase 3 tersedia saat migrasi.
+- Pastikan workbook privat dan override identitas tersedia di `data/raw/` dan `data/reference/` saat migrasi.
 - Selesaikan kebijakan personKey–UniID agar audit downstream tidak hanya bergantung pada CSV relasi.
 - Pertahankan exception Raafika dan jangan memasukkannya ke populasi 822 UniID resmi sebelum master diperbarui.
 - Gunakan grafik di `docs/figure EDA/` untuk membaca outlier, konsentrasi, dan pergeseran distribusi, bukan hanya KPI total.

@@ -1,4 +1,8 @@
-# Laporan QA
+# Arsip Historis QA Phase 3
+
+> Arsip historis. Angka di bawah berasal dari keluaran Phase 3 sebelum konsolidasi repository dan bukan snapshot dashboard production saat ini. Untuk angka terbaru, gunakan `docs/PIPELINE_MIGRATION_AUDIT.md`, `docs/audit/`, dan `public/data/dashboard.json`.
+
+## Laporan historis QA
 
 ## Rekonsiliasi wajib
 
