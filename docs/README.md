@@ -14,6 +14,7 @@ Urutan baca yang disarankan:
 8. [Checklist Validasi](VALIDATION_CHECKLIST.md)
 9. [Keterbatasan yang Diketahui](KNOWN_LIMITATIONS.md)
 10. [Audit Migrasi Pipeline](PIPELINE_MIGRATION_AUDIT.md)
+11. [Panduan Financial Traceability](FINANCIAL_TRACEABILITY_GUIDE.md)
 
 Dokumen ringkas satu-file untuk handover tersedia di [`HANDOVER_SUMMARY.md`](HANDOVER_SUMMARY.md).
 

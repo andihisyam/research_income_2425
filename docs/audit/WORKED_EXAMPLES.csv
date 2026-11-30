@@ -1,0 +1,5 @@
+type,projectId,componentId,originalAmount,allocationSummary,explanation
+multi_person_project,P3R-0048,C-0245,10000000.0,FKIP/Program Studi Pendidikan Teknik Informatika=5000000.0 (0.5) | FKIP/Program Studi Pendidikan Teknik Informatika=5000000.0 (0.5),Komponen dibagi menurut fractionalValue; ledger berisi satu baris per unit allocation tanpa nama personel.
+laboratory_owner,P3R-0345,C-0352,547500.0,FT/Program Studi Arsitektur=547500.0,Nilai penuh komponen dialokasikan ke ownerFaculty/ownerProdi laboratorium.
+hit_owner,HIT-4093.0,HIT-4093.0-DANA,38424500.0,FIK/Program Studi Ilmu Gizi=38424500.0,Nilai HIT dialokasikan penuh ke owner unit dari ajuan.
+raafika_pending_master,P3R-0015/P3R-0114,lihat FINANCIAL_TRACEABILITY.csv,lihat dua komponen terkait,FK/Kedokteran=15000000.00,Total atribusi Raafika pada FK/Kedokteran direkonsiliasi Rp15.000.000; pending-master tidak masuk populasi UniID master.

@@ -46,3 +46,9 @@ data/processed/*
 *.parquet
 .venv/
 .python-version
+
+# Sanitized, reviewed audit artifacts
+!docs/audit/
+!docs/audit/*.csv
+!docs/audit/*.json
+!docs/audit/*.md

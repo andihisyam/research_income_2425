@@ -583,6 +583,7 @@ Repository sudah memiliki:
 - panduan pembaruan;
 - EDA mendalam;
 - figure EDA;
+- financial traceability ledger dan reconciliation tables;
 - checklist publikasi;
 - daftar keterbatasan.
 

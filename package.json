@@ -11,6 +11,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "build:refresh-data": "npm run data:build && npm run data:validate && npm run build",
     "data:refresh-all": "python3 scripts/pipeline/refresh_all.py",
+    "data:audit-financial": "python3 scripts/audit/generate_financial_traceability.py --dashboard-json data/processed/dashboard/dashboard.json --phase3-dir data/processed/phase3 --output-dir docs/audit",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
