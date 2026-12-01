@@ -256,6 +256,38 @@ def main():
     for row in master_rows:
         uid=clean(row.get('UniID'),''); faculty=clean(row.get('Fakultas'),'')
         if uid and faculty: master_counts[faculty].add(uid)
+    # Tambahkan dosen terverifikasi user yang tidak ada di master Excel ke denominator
+    override_rows_all=rows(REFERENCE/'user_confirmed_name_overrides.csv')
+    synthetic_added=[]
+    all_master_uids={u.lower() for s in master_counts.values() for u in s}
+    for ov in override_rows_all:
+        uid=clean(ov.get('UniID/synthetic ID'),'')
+        fak=clean(ov.get('Fakultas'),'')
+        ptype=clean(ov.get('person_type'),'')
+        mstatus=clean(ov.get('master_status'),'')
+        if not uid or not fak: continue
+        if ptype=='non-ums-excluded': continue
+        if uid.lower() in all_master_uids: continue
+        master_counts[fak].add(uid)
+        all_master_uids.add(uid.lower())
+        synthetic_added.append({'UniID':uid,'Fakultas':fak,'person_type':ptype,'master_status':mstatus})
+    (HIT_AUDIT_OUT/'synthetic_denominator_additions.json').write_text(
+        json.dumps(synthetic_added,ensure_ascii=False,indent=2),encoding='utf-8')
+    # Redistribusi fractionalValue dari non-ums-excluded ke anggota UMS lain di proyek yang sama
+    non_ums_keys={
+        'PERSON-'+hashlib.sha256(ov.get('UniID/synthetic ID','').strip().encode()).hexdigest()[:12].upper()
+        for ov in override_rows_all if clean(ov.get('person_type',''))=='non-ums-excluded'
+    }
+    for project in projects:
+        excl=[p for p in project['people'] if p['personKey'] in non_ums_keys]
+        if not excl: continue
+        eligible=[p for p in project['people'] if p['personKey'] not in non_ums_keys and p.get('matched')]
+        if not eligible: continue
+        for ex in excl:
+            share=ex['fractionalValue']/len(eligible) if eligible else 0
+            for ep in eligible: ep['fractionalValue']=round(ep['fractionalValue']+share,10)
+            ex['fractionalValue']=0.0
+            ex['participationEligible']=False
     tracker_by_faculty=defaultdict(set); hit_by_faculty=defaultdict(set)
     for project in projects:
         target=hit_by_faculty if project['program']=='HIT' else tracker_by_faculty

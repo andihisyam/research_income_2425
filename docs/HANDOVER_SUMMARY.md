@@ -210,18 +210,72 @@ Perubahan identitas atau unit harus menggeser atribusi tanpa mengubah total inst
 - Konsolidasi: **Rp53.214.620.193**.
 - Komponen: **917**.
 - Proyek: **892**.
-- Relasi proyek–personel: **1.279**.
-- Ledger alokasi: **1.570 baris**.
+- Relasi proyek–personel: **1.737**.
 - Selisih per komponen: **Rp0**.
 - Unallocated amount pada basis ledger: **Rp0**.
 - FK: **Rp1.447.877.060**, terdiri dari Rp826.970.000 personel, Rp260.907.060 laboratorium, dan Rp360.000.000 HIT.
 - Test aplikasi: **16 tests passed**.
 - Production build: berhasil.
 - Financial validation dan dashboard validation: berhasil pada snapshot approved.
+- Audit identitas dosen HIT: **178/178 proyek terverifikasi**.
+
+### Partisipasi Dosen — Metode dan Hasil Akhir
+
+Participation rate dihitung sebagai: `dosen unik terlibat ÷ total dosen aktif per fakultas`.
+
+**Sumber denominator (penyebut):**
+
+Denominator berasal dari `Master Data Author UMS.xlsx` (822 dosen aktif). Di luar itu, terdapat dosen yang dikonfirmasi user sebagai dosen UMS tetapi belum tercantum di master. Dosen-dosen ini **ditambahkan ke denominator** (dan juga ke pembilang bila terlibat di proyek), karena kehadiran mereka di HIT/Tracker merupakan bukti nyata bahwa mereka adalah dosen UMS. Penambahan ini didokumentasikan di `data/reference/user_confirmed_name_overrides.csv` (kolom `Fakultas`) dan di file audit `data/processed/hit_participation_audit/synthetic_denominator_additions.json`.
+
+Dosen yang masuk denominator melalui jalur ini (tidak ada di master 822):
+
+| UniID  | Nama                       | Fakultas | Keterangan                            |
+|--------|----------------------------|----------|---------------------------------------|
+| rsd554 | Raafika Studiviani Dwi Binuko | FK    | Prodi Pendidikan Dokter               |
+| sik670 | Sri Indra Kurnia           | FIK      | Prodi Kesehatan Masyarakat            |
+| yi245  | Yeni Indriyani             | FIK      | Prodi Kesehatan Masyarakat            |
+| dju204 | Djumadi                    | FKIP     | Prodi Magister Administrasi Pendidikan|
+| uei665 | Umar El Izzudin Kiat       | FG       | Prodi Geografi                        |
+
+Dampak per fakultas (denominator lama → baru):
+
+| Fakultas | Denominator Lama | Denominator Baru | Keterangan         |
+|----------|-----------------|------------------|--------------------|
+| FK       | 68              | 69               | +rsd554            |
+| FIK      | 82              | 84               | +sik670, +yi245    |
+| FKIP     | 156             | 157              | +dju204            |
+| FG       | 20              | 21               | +uei665            |
+
+**Participation rate final per fakultas:**
+
+| Fakultas | Master+Konfirmasi | Unik Terlibat | Rate    |
+|----------|------------------|---------------|---------|
+| FAI      | 43               | 30            | 69.8%   |
+| FEB      | 107              | 89            | 83.2%   |
+| FF       | 39               | 33            | 84.6%   |
+| FG       | 21               | 18            | 85.7%   |
+| FHIP     | 39               | 19            | 48.7%   |
+| FIK      | 84               | 61            | 72.6%   |
+| FK       | 69               | 33            | 47.8%   |
+| FKG      | 36               | 18            | 50.0%   |
+| FKI      | 48               | 31            | 64.6%   |
+| FKIP     | 157              | 117           | 74.5%   |
+| FT       | 144              | 84            | 58.3%   |
+| Fapsi    | 40               | 24            | 60.0%   |
+
+HIT menyumbang 70 dosen baru (tidak ada di Tracker), dengan 274 dosen HIT terverifikasi dari 178 proyek. Total dosen unik yang terlibat: **557** (487 Tracker + 70 tambahan dari HIT).
+
+**Prinsip penting — denominator dan partisipasi HIT:**
+
+Atribusi keuangan HIT menggunakan `ownerFaculty` (unit pemilik ajuan). Ini tidak berubah. Yang bertambah hanya sisi partisipasi: identitas ketua dan anggota HIT dicocokkan ke master untuk menghitung dosen yang terlibat, terpisah dari uang. Jadi satu dosen HIT dapat menaikkan participation rate fakultasnya tanpa mengubah satu rupiah pun di atribusi keuangan.
+
+**Dosen non-UMS yang dikecualikan:**
+
+Danang Tunjung Laksono (`USER-DANANG-TUNJUNG-LAKSONO`) dikonfirmasi sebagai dosen Universitas Slamet Riyadi, bukan UMS. Ia muncul di dua proyek Tracker (P3R-0362 USAID dan P3R-0721 Templeton) bersama tim Pusat Studi Budaya dan Perubahan Sosial. Karena kedua proyek tersebut memiliki `baseline_value: 0` (tidak masuk total research income), redistribusi financial tidak berdampak numerik. Secara prinsip, `fractionalValue`-nya telah diatur ke 0 dan didistribusikan ke anggota UMS yang eligible. Ia tidak masuk denominator maupun pembilang participation rate.
 
 ### Keputusan yang tetap berlaku
 
-- Raafika: `APPROVED_PENDING_MASTER`, `Rsd554`, FK/Kedokteran, Rp15 juta, di luar populasi master dan denominator.
+- Raafika: dikonfirmasi dosen UMS FK Prodi Pendidikan Dokter, UniID `rsd554`. Masuk denominator FK dan pembilang participation rate FK.
 - Siti Zulaekah: UniID `sz102`.
 - Fractional attribution dipakai untuk proyek berbasis personel.
 - Direct-owner attribution dipakai untuk laboratorium dan HIT.
