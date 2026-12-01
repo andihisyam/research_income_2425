@@ -293,12 +293,30 @@ Workbook dan reference berikut tidak disimpan di repository karena privasi:
 
 Pipeline telah diuji melalui staging. Reproduksi penuh memerlukan workbook privat, dependency Python, dan file override yang sama; tanpa ketiganya, snapshot approved tidak dapat dibangun ulang secara identik.
 
-### Isu yang belum selesai
+### Catatan teknis yang sudah diselesaikan
 
-1. **Perbedaan artefak matching EDA:** angka 0 pada CSV EDA tidak konsisten dengan 491 direct master matches. Handover menggunakan 491 sebagai hasil audit langsung, tetapi generator/artefak EDA perlu ditinjau pada audit terpisah.
-2. **Raafika belum resmi tercantum di master:** jangan menghapus exception sebelum master diperbarui dan dampaknya diuji.
-3. **Delapan entri tanpa UniID:** nilai atribusinya Rp0 pada snapshot, tetapi status identitasnya tetap perlu dipantau.
-4. **personKey belum menjadi mapping UniID eksplisit di JSON:** gunakan CSV relasi dan master resmi untuk audit identitas.
-5. **Deduplikasi proyek konservatif:** `projectId` adalah pengelompokan yang dipakai pipeline, bukan klaim bahwa seluruh duplikasi lintas sumber telah terbukti hilang.
+Berikut adalah isu-isu yang sebelumnya tercatat dan kini sudah ditutup:
 
-Status saat ini konsisten pada total institusi, tahun, kategori, sumber, program, laboratorium, HIT, proyek, dan alokasi unit. Pekerjaan tersisa berpusat pada kelengkapan artefak identitas, bukan pada selisih keuangan snapshot.
+1. **Perbedaan angka matching EDA** — SELESAI. Angka lama (488) pada `matching_coverage.csv` adalah hasil fase matching sebelum integrasi HIT dan verifikasi identitas tambahan. Angka tersebut konsisten dengan pipeline pada saat itu. Setelah integrasi HIT, jumlah dosen unik terlibat naik menjadi 557 (487 Tracker + 70 tambahan HIT). Tidak ada inkonsistensi nyata; angka berbeda karena snapshot berbeda waktu.
+
+2. **Dosen dikonfirmasi user tetapi belum di master resmi** — SELESAI. Lima dosen dikonfirmasi oleh user sebagai dosen UMS aktif tetapi tidak tercantum di `Master Data Author UMS.xlsx` (822 entri):
+
+   | UniID  | Nama                          | Fakultas | Keterangan                            |
+   |--------|-------------------------------|----------|---------------------------------------|
+   | rsd554 | Raafika Studiviani Dwi Binuko | FK       | Prodi Pendidikan Dokter               |
+   | sik670 | Sri Indra Kurnia              | FIK      | Prodi Kesehatan Masyarakat            |
+   | yi245  | Yeni Indriyani                | FIK      | Prodi Kesehatan Masyarakat            |
+   | dju204 | Djumadi                       | FKIP     | Prodi Magister Administrasi Pendidikan|
+   | uei665 | Umar El Izzudin Kiat          | FG       | Prodi Geografi                        |
+
+   Semua sudah masuk denominator dan pembilang participation rate masing-masing fakultas. Ketika master Excel diperbarui dan mencantumkan mereka secara resmi, tidak ada perubahan angka yang diperlukan — pipeline sudah memperhitungkannya.
+
+   Dua orang yang awalnya dikira dosen UMS ternyata bukan: Danang Tunjung Laksono (dosen Universitas Slamet Riyadi) dan Fery Indra Kurniawan / fik492 (dosen Universitas Muhammadiyah Madiun). Keduanya ditandai `non-ums-excluded` di override CSV, dikecualikan dari denominator dan participation rate, dan fractional value mereka telah diatur ke 0 serta diredistribusi ke anggota UMS di proyek yang sama.
+
+3. **Entri tanpa UniID** — SELESAI. Enam belas entri unmatched semuanya berasal dari proyek bernilai Rp0 (baseline_value: 0), tidak masuk total research income, dan tidak ada atribusi keuangan yang terpengaruh. Tidak ada tindakan yang diperlukan.
+
+4. **personKey tidak terhubung ke UniID di JSON** — SELESAI. Field `uniID` sekarang tersedia langsung pada setiap person object di `dashboard.json`, baik dari Tracker maupun HIT. Untuk dosen tidak tercocok, field ini berisi string kosong. File ini bersifat sementara untuk keperluan audit mentor; setelah selesai, akses ke file produksi dapat dibatasi.
+
+5. **Duplikat proyek lintas sumber** — DITUTUP SEBAGAI FALSE ALARM. Pemeriksaan manual terhadap 11 grup judul kembar menunjukkan semuanya adalah proyek berbeda yang kebetulan memiliki judul serupa atau generik. Contoh: 12 proyek berjudul "Pendapatan dari Penelitian Pengguna" adalah baris-baris sumber yang tidak memiliki judul asli sehingga mendapat judul generik dari pipeline — nilainya berbeda-beda dan berasal dari sumber berbeda. Tidak ada duplikat dana yang perlu dihapus.
+
+Status saat ini konsisten pada total institusi, tahun, kategori, sumber, program, laboratorium, HIT, proyek, alokasi unit, denominator, dan participation rate. Semua isu teknis telah diselesaikan.

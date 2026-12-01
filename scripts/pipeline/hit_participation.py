@@ -152,6 +152,7 @@ def build_participation_person(
     public_key = "PERSON-" + hashlib.sha256(uid.encode()).hexdigest()[:12].upper()
     return {
         "personKey": public_key,
+        "uniID": uid,
         "name": clean(master_record.get("Nama dengan gelar"),),
         "faculty": clean(master_record.get("Fakultas"),) or "Belum terpetakan",
         "prodi": clean(master_record.get("Prodi"),) or "Belum terpetakan",
