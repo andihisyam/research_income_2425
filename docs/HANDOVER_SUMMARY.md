@@ -293,6 +293,41 @@ Workbook dan reference berikut tidak disimpan di repository karena privasi:
 
 Pipeline telah diuji melalui staging. Reproduksi penuh memerlukan workbook privat, dependency Python, dan file override yang sama; tanpa ketiganya, snapshot approved tidak dapat dibangun ulang secara identik.
 
+### Dua versi sumber data Research Income
+
+Ada dua file Research Income yang perlu dipahami perbedaannya:
+
+**`Research Income _ Januari - Desember 24 dan 25 (fixed).xlsx` — data mentah (raw)**
+
+Ini adalah file asli hasil pengisian dari seluruh unit UMS (DRI, DPM, Pusat Studi, Laboratorium, dll). Data di dalamnya belum diolah — semua nilai tercatat apa adanya. File ini dibagikan secara privat ke mentor sebagai referensi.
+
+Catatan teknis: file aslinya (`Research Income _ Januari - Desember 24 dan 25.xlsx`) memiliki formula `DUMMYFUNCTION` di sheet Pusdi dan Laboratorium yang menyebabkan tampilan error di beberapa versi Excel. File `(fixed)` sudah dibersihkan formulanya menjadi nilai static — isi datanya identik, hanya lebih mudah dibaca.
+
+**`Research_Income_Tracker_2024_2025.xlsx` — data yang sudah diolah (dipakai pipeline)**
+
+Ini adalah file yang sudah diproses oleh pengelola — nilai-nilai dari sumber raw dipindahkan ke sini dengan keputusan agregasi yang sudah ditentukan. File ini yang dipakai pipeline untuk membangun dashboard.
+
+**Mengapa dana Pusat Studi tidak masuk Research Income?**
+
+Di file raw, sheet Pusdi mencatat **13 proyek senilai Rp2.110.540.344** dari berbagai funder (USAID, Templeton Religion Trust, BRIDA Surakarta, dll). Namun di Tracker, kolom `Masuk Aggregated?` untuk semua baris Pusdi diisi **Tidak** oleh pengelola, dengan catatan *"Pusdi bernilai 0 pada Aggregated 2024/2025"*.
+
+Ini adalah **keputusan kebijakan pengelola**, bukan error pipeline. Pipeline membaca keputusan tersebut dengan benar sehingga total Research Income yang diakui adalah Rp53.214.620.193 tanpa Pusdi.
+
+**Opsi untuk mentor: memasukkan Pusdi ke Research Income**
+
+Jika mentor atau pengelola ingin memasukkan dana Pusdi ke total Research Income, langkahnya adalah:
+
+1. Buka `Research_Income_Tracker_2024_2025.xlsx`
+2. Pada baris-baris Pusdi, ubah kolom `Masuk Aggregated?` dari `Tidak` menjadi `Ya`
+3. Jalankan ulang pipeline dari root repository:
+   ```
+   PYTHONPATH=. python3 scripts/pipeline/build_dashboard_data.py
+   ```
+4. Total Research Income akan naik dari **Rp53.214.620.193** menjadi **±Rp55.325.160.537** (selisih Rp2.110.540.344 dari Pusdi)
+5. Jalankan `npm run test` untuk validasi, lalu `npm run build` untuk production build
+
+Tidak ada perubahan kode yang diperlukan — konfigurasi sepenuhnya ada di file Tracker Excel.
+
 ### Catatan teknis yang sudah diselesaikan
 
 Berikut adalah isu-isu yang sebelumnya tercatat dan kini sudah ditutup:
