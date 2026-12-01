@@ -130,7 +130,9 @@ def hit_rows():
         })
         member_group={'status':'unmatched','groupId':None}
         if lead_resolution.get('record'):
-            person=build_participation_person(lead_resolution['record'],'HIT',f'HIT-{hit_id}','ketua')
+            rec=lead_resolution['record']
+            if not rec.get('Fakultas'): rec=dict(rec); rec['Fakultas']=HIT_FACULTY.get(faculty_raw,faculty_raw)
+            person=build_participation_person(rec,'HIT',f'HIT-{hit_id}','ketua')
             verified[person['personKey']]=person
             member_group=match_member_group(lead_resolution['UniID'],title,member_groups)
         if member_group['status']=='matched':
@@ -143,7 +145,9 @@ def hit_rows():
                     'memberGroupStatus':member_group['status']
                 })
                 if resolution.get('record'):
-                    person=build_participation_person(resolution['record'],'HIT',f'HIT-{hit_id}','anggota')
+                    rec=resolution['record']
+                    if not rec.get('Fakultas'): rec=dict(rec); rec['Fakultas']=HIT_FACULTY.get(faculty_raw,faculty_raw)
+                    person=build_participation_person(rec,'HIT',f'HIT-{hit_id}','anggota')
                     verified[person['personKey']]=person
         elif lead_resolution.get('record'):
             audit.append({

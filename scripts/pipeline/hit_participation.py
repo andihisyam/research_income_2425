@@ -72,11 +72,22 @@ def build_master_indexes(
         name = base_name(row.get("Nama dengan gelar"))
         if name:
             by_name[name].append(row)
-    alias_map = {
-        base_name(raw): normalize_identifier(uid)
-        for raw, uid in aliases.items()
-        if base_name(raw) and normalize_identifier(uid) in by_uid
-    }
+    alias_map = {}
+    for raw, uid in aliases.items():
+        bname = base_name(raw)
+        uid_key = normalize_identifier(uid)
+        if not bname or not uid_key:
+            continue
+        alias_map[bname] = uid_key
+        if uid_key not in by_uid:
+            # synthetic / not-in-master person: create stub so alias resolves
+            by_uid[uid_key] = {
+                "UniID": uid.strip(),
+                "NIDN": "",
+                "Nama dengan gelar": raw,
+                "Fakultas": "",
+                "Prodi": "",
+            }
     return {
         "by_uid": by_uid,
         "by_nidn": by_nidn,
