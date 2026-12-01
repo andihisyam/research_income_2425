@@ -1,4 +1,4 @@
-# Dokumentasi Serah Terima Dashboard Research Income UMS
+# Dokumentasi Handover Dashboard Research Income UMS
 
 Dokumentasi ini dibuat untuk membantu pengelola baru memahami data, perhitungan, aplikasi Vue, dan proses pembaruan snapshot.
 
