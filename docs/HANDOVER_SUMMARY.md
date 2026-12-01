@@ -311,7 +311,25 @@ Berikut adalah isu-isu yang sebelumnya tercatat dan kini sudah ditutup:
 
    Semua sudah masuk denominator dan pembilang participation rate masing-masing fakultas. Ketika master Excel diperbarui dan mencantumkan mereka secara resmi, tidak ada perubahan angka yang diperlukan — pipeline sudah memperhitungkannya.
 
-   Dua orang yang awalnya dikira dosen UMS ternyata bukan: Danang Tunjung Laksono (dosen Universitas Slamet Riyadi) dan Fery Indra Kurniawan / fik492 (dosen Universitas Muhammadiyah Madiun). Keduanya ditandai `non-ums-excluded` di override CSV, dikecualikan dari denominator dan participation rate, dan fractional value mereka telah diatur ke 0 serta diredistribusi ke anggota UMS di proyek yang sama.
+   Dua orang yang awalnya dikira dosen UMS ternyata bukan:
+
+   **Danang Tunjung Laksono** (dosen Universitas Slamet Riyadi) muncul di 2 proyek:
+
+   | Proyek     | Funder                   | Nilai Proyek      | Rekan UMS di tim                                                                 |
+   |------------|--------------------------|-------------------|----------------------------------------------------------------------------------|
+   | P3R-0362   | USAID                    | Rp1.083.486.364   | Yayah Khisbiyah (Fapsi), M. Thoyibi (FKIP), Sri Lestari (Fapsi), Ahmad Muhibbin (FKIP), + 5 lainnya |
+   | P3R-0721   | Templeton Religion Trust | Rp213.400.000     | Tim yang sama                                                                    |
+
+   Kedua proyek memiliki `baseline_value: 0` — artinya **tidak masuk hitungan total Research Income UMS** (nilai Rp0 di dashboard). Ini karena sumber dananya (USAID, Templeton) tidak tercantum di Tracker sebagai komponen yang diakui. Oleh karena itu, fractional Danang yang diredistribusi ke 9 rekan UMS-nya adalah Rp0 ÷ 9 = Rp0. Tidak ada uang yang berpindah secara numerik. Danang sudah dikecualikan dari denominator dan participation rate UMS.
+
+   **Fery Indra Kurniawan / fik492** (dosen Universitas Muhammadiyah Madiun) muncul di 2 proyek:
+
+   | Proyek     | Funder                                              | Nilai Proyek  | Rekan UMS di tim                                                |
+   |------------|-----------------------------------------------------|---------------|-----------------------------------------------------------------|
+   | P3R-0358   | Badan Riset dan Inovasi Daerah Kota Surakarta       | Rp70.000.000  | Anton Agus Setyawan (FEB), Farid Adi Prasetya (FEB), Sidiq Permono Nugroho (FEB) |
+   | P3R-0723   | BPPRIDK Karanganyar                                 | Rp70.000.000  | Tim yang sama                                                   |
+
+   Sama seperti Danang, kedua proyek ini juga `baseline_value: 0` — tidak masuk total Research Income UMS. Fractional Fery yang diredistribusi ke 3 rekan FEB-nya adalah Rp0 ÷ 3 = Rp0. Fery sudah dikecualikan dari denominator dan participation rate UMS.
 
 3. **Entri tanpa UniID** — SELESAI. Enam belas entri unmatched semuanya berasal dari proyek bernilai Rp0 (baseline_value: 0), tidak masuk total research income, dan tidak ada atribusi keuangan yang terpengaruh. Tidak ada tindakan yang diperlukan.
 
