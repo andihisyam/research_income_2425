@@ -1,24 +1,24 @@
-# Handover Analitis — Research Income UMS
+# Handover Analitis Research Income UMS
 
-Dokumen ini memusatkan informasi yang dibutuhkan untuk memeriksa angka, memahami keputusan pengolahan data, dan melakukan pembaruan secara aman. Dashboard dan tujuan proyek sudah dipahami; fokus handover adalah temuan data, rekonsiliasi keuangan, keputusan identitas, serta prosedur koreksi.
+Research Income 2024–2025 mencapai **Rp53.214.620.193**, terdiri atas **Rp46.545.945.693 dari Tracker/non-HIT** dan **Rp6.668.674.500 dari HIT**. Nilai tersebut berasal dari **892 proyek** dan **917 komponen**, serta telah direkonsiliasi melalui **1.570 baris alokasi** tanpa selisih dan tanpa dana tidak teralokasi. Handover ini memusatkan temuan, pembentukan angka, keputusan data yang memengaruhi atribusi, dan prosedur koreksi.
 
 ## Bab 1 — Temuan Utama EDA
 
 ### 1.1 Distribusi pendanaan
 
-Snapshot 2024–2025 mencakup **892 proyek** dan **917 komponen** dengan total **Rp53.214.620.193**. Pada level proyek, median pendanaan adalah **Rp35.930.000**, mean **Rp59.657.646**, P25 **Rp17.500.000**, P75 **Rp49.921.250**, P90 **Rp122.643.000**, P95 **Rp144.832.000**, dan P99 **Rp459.932.804**. Nilai maksimum mencapai **Rp2.133.075.808**; skewness **11,34** dan koefisien variasi **2,08** menunjukkan distribusi sangat miring ke kanan. Kesimpulannya, rata-rata tidak cukup untuk menggambarkan proyek tipikal karena sebagian kecil proyek bernilai sangat besar.
+Median pendanaan dari **892 proyek** adalah **Rp35.930.000**, lebih rendah daripada rata-rata **Rp59.657.646**. P75 berada di Rp49.921.250, tetapi P99 mencapai Rp459.932.804 dan proyek terbesar Rp2.133.075.808. Beberapa proyek bernilai tinggi menaikkan rata-rata keseluruhan; median lebih mewakili proyek tipikal.
 
 ![Distribusi nilai proyek](figure%20EDA/funding_histogram_log.png)
 
-Sebanyak **156 proyek** berada di atas batas outlier Tukey. Kelas terbesar adalah **Rp10–25 juta: 339 proyek** dan **Rp25–50 juta: 315 proyek**, sedangkan hanya **2 proyek** bernilai setidaknya Rp1 miliar. Perbandingan ini menunjukkan bahwa portofolio didominasi proyek kecil-menengah, tetapi total rupiah tetap sensitif terhadap proyek besar.
+Sebanyak **654 proyek atau 73,3%** berada pada rentang Rp10–50 juta, terdiri atas 339 proyek Rp10–25 juta dan 315 proyek Rp25–50 juta. Di sisi lain, hanya 23 proyek berada di atas Rp250 juta dan 2 proyek mencapai sedikitnya Rp1 miliar. Portofolio didominasi proyek kecil-menengah, tetapi total rupiah tetap sensitif terhadap sedikit proyek besar.
 
 ### 1.2 Konsentrasi proyek dan sumber
 
-Top 1 proyek bernilai **Rp2.133.075.808 atau 4,0%** dari total. Top 5 mencapai **Rp6.281.942.348 atau 11,8%**, dan Top 10 mencapai **Rp8.871.533.728 atau 16,7%**. Jika Top 10 dikeluarkan, total turun dari Rp53.214.620.193 menjadi **Rp44.343.086.465**. Kesimpulannya, perubahan beberapa proyek besar dapat mengubah total tahunan tanpa perubahan yang sebanding pada jumlah proyek.
+Proyek terbesar bernilai **Rp2.133.075.808 atau 4,0%** dari total. Lima proyek terbesar mencapai **Rp6.281.942.348 atau 11,8%**, sedangkan sepuluh proyek terbesar mencapai **Rp8.871.533.728 atau 16,7%**. Tanpa sepuluh proyek tersebut, total turun menjadi **Rp44.343.086.465**. Perubahan beberapa proyek besar dapat menggeser total lebih cepat daripada perubahan jumlah proyek.
 
 ![Konsentrasi proyek](figure%20EDA/pareto_projects.png)
 
-Konsentrasi juga terlihat pada sumber pendanaan: Top 3 sumber menyumbang **72,4%**, Top 5 **82,3%**, dan Top 10 **97,5%** dari nilai komponen. **DPPM** merupakan sumber terbesar dengan **Rp28.984.889.750 dari 335 proyek**. Kesimpulannya, diversifikasi sumber masih rendah dan interpretasi perubahan total harus memeriksa sumber utama, bukan hanya jumlah proyek.
+Konsentrasi sumber lebih tinggi daripada konsentrasi proyek. Tiga sumber terbesar menyumbang **72,4%**, lima sumber **82,3%**, dan sepuluh sumber **97,5%** dari nilai komponen. **DPPM mencatat Rp28.984.889.750 dari 335 proyek**, sedangkan **HIT mencatat Rp6.668.674.500 dari 178 proyek**. Keduanya mencakup sekitar **67,0%** dari total, sehingga perubahan pada dua sumber ini akan paling kuat memengaruhi angka konsolidasi.
 
 ### 1.3 Perubahan 2024–2025
 
@@ -30,7 +30,7 @@ Konsentrasi juga terlihat pada sumber pendanaan: Top 3 sumber menyumbang **72,4%
 | Median proyek | Rp36.500.000 | Rp35.000.000 | turun Rp1.500.000 |
 | Rata-rata proyek | Rp60.223.875 | Rp59.032.657 | turun Rp1.191.218 |
 
-Total 2025 lebih rendah **Rp3.154.927.137** daripada 2024. Jumlah proyek turun **9,4%**, sementara rata-rata turun sekitar **2,0%** dan median turun **4,1%**. Kesimpulannya, penurunan terutama didorong oleh lebih sedikit proyek, dengan pelemahan ukuran proyek sebagai faktor tambahan; angka ini tidak boleh disimpulkan sebagai perubahan produktivitas tanpa analisis sumber dan outlier.
+Total 2025 lebih rendah **Rp3.154.927.137** daripada 2024. Jumlah proyek turun **9,4%**, sementara rata-rata turun sekitar **2,0%** dan median turun **4,1%**. Penurunan terutama didorong oleh lebih sedikit proyek, dengan penurunan ukuran proyek sebagai faktor tambahan.
 
 ### 1.4 Industri dan Non-Industri
 
@@ -39,15 +39,15 @@ Total 2025 lebih rendah **Rp3.154.927.137** daripada 2024. Jumlah proyek turun *
 | Industri | Rp4.170.376.755 | 58 | Rp152.932.500 | Rp559.750.000 |
 | Non-Industri | Rp49.044.243.438 | 859 | Rp36.000.000 | Rp141.092.000 |
 
-Industri hanya menyumbang **7,8%** nilai komponen, tetapi median proyeknya **4,25 kali** median Non-Industri. P95 Industri juga hampir **4 kali** P95 Non-Industri. Kesimpulannya, perbedaan kategori lebih kuat dijelaskan oleh ukuran proyek Industri yang lebih besar daripada jumlah proyeknya.
+Industri hanya menyumbang **7,8%** nilai komponen melalui 58 proyek, tetapi median proyeknya **4,25 kali** median Non-Industri. P95 Industri Rp559.750.000 juga hampir empat kali P95 Non-Industri Rp141.092.000. Perbedaan kategori terutama berasal dari ukuran proyek Industri yang lebih besar, bukan jumlah proyeknya.
 
 ![Perbandingan Industri dan Non-Industri](figure%20EDA/boxplot_category.png)
 
 ### 1.5 Fakultas, program studi, Tracker, dan HIT
 
-Atribusi fakultas terbesar adalah **FT Rp13.891.817.488**, **FKIP Rp9.263.404.678**, dan **FF Rp5.513.624.413**. FK berada pada **Rp1.447.877.060**. Pada tingkat program studi, nilai terbesar adalah **Program Studi Farmasi Rp5.513.624.413**. Angka ini adalah pendanaan teratribusi, bukan nilai penuh semua proyek yang melibatkan unit tersebut dan bukan ukuran mutu akademik.
+Atribusi fakultas terbesar adalah **FT Rp13.891.817.488**, **FKIP Rp9.263.404.678**, dan **FF Rp5.513.624.413**. Selisih FT terhadap FKIP mencapai sekitar Rp4,63 miliar. Program Studi Farmasi menerima atribusi terbesar sebesar **Rp5.513.624.413**, sama dengan total FF pada snapshot. Angka unit memakai atribusi fraksional atau owner unit langsung, bukan nilai penuh seluruh proyek kolaboratif.
 
-Tracker/non-HIT bernilai **Rp46.545.945.693**, sedangkan HIT bernilai **Rp6.668.674.500 atau 12,5%** dari total konsolidasi. Tracker merepresentasikan komponen Research Income utama; HIT berasal dari ajuan internal dengan owner fakultas/prodi dan dipetakan langsung ke unit tersebut. Kesimpulannya, HIT bukan koreksi atas tracker, melainkan sumber tambahan yang mengubah komposisi sumber dan unit tanpa otomatis menambah jumlah dosen terlibat.
+Tracker/non-HIT bernilai **Rp46.545.945.693**, sedangkan HIT bernilai **Rp6.668.674.500 atau 12,5%** dari total konsolidasi. HIT dipetakan langsung ke fakultas dan program studi pemilik ajuan. Penambahannya mengubah komposisi sumber dan unit, tetapi tidak otomatis menambah jumlah dosen terlibat.
 
 ![Distribusi Tracker dan HIT](figure%20EDA/tracker_hit_distribution.png)
 
@@ -73,7 +73,7 @@ Setiap komponen dihitung satu kali. `projectId` mengelompokkan komponen ke proye
 
 ### 2.2 Tahun, kategori, sumber, dan program
 
-Setiap komponen membawa tahun, kategori Industri/Non-Industri, funding source, dan program. Agregasi tahunan pada snapshot adalah **Rp28.184.773.665 untuk 2024** dan **Rp25.029.846.528 untuk 2025**. Kategori menjumlahkan **Rp4.170.376.755 Industri** dan **Rp49.044.243.438 Non-Industri**. Sumber adalah label provenance yang tercatat; DPPM, misalnya, berjumlah Rp28.984.889.750 dan tidak otomatis berarti seluruhnya berasal dari satu pemberi dana akhir.
+Setiap komponen membawa tahun, kategori, sumber, dan program. Agregasi tahunan menghasilkan **Rp28.184.773.665 untuk 2024** dan **Rp25.029.846.528 untuk 2025**. Kategori menghasilkan **Rp4.170.376.755 Industri** dan **Rp49.044.243.438 Non-Industri**. Kedua rekonsiliasi menjumlah tepat ke total institusi. Label sumber dipertahankan sesuai record dan dihitung terpisah dari kategori serta program.
 
 ### 2.3 Atribusi fakultas dan program studi
 
@@ -84,9 +84,9 @@ fraction proyek ke unit = nilai atribusi personel unit / nilai proyek penuh
 atribusi unit pada komponen = fraction × nilai komponen
 ```
 
-Contoh: proyek Rp100.000.000 dengan dua dosen internal yang memiliki bagian sama tetap bernilai Rp100.000.000 pada institusi. Masing-masing unit/personel dapat menerima atribusi statistik Rp50.000.000. Jika dua fakultas terlibat, penjumlahan atribusi fakultas tetap Rp100.000.000, bukan Rp200.000.000.
+Proyek Rp100.000.000 yang melibatkan satu dosen FT dan satu dosen FKG dengan bagian sama menghasilkan atribusi Rp50.000.000 bagi masing-masing fakultas. Jika FT memiliki tiga dari empat bagian personel dan FKG satu bagian, pembagiannya menjadi Rp75.000.000 untuk FT dan Rp25.000.000 untuk FKG. Pada kedua skenario, total institusi tetap Rp100.000.000.
 
-Untuk laboratorium dan HIT, pipeline memakai `ownerFaculty` dan `ownerProdi` langsung dari sumber. Nilai penuh komponen masuk ke owner unit dan tidak dialokasikan melalui nama ketua proyek. Dengan demikian, nilai laboratorium atau HIT dapat menambah pendanaan fakultas tanpa menambah denominator dosen atau relasi proyek-personel.
+Untuk laboratorium dan HIT, pipeline memakai `ownerFaculty` dan `ownerProdi` langsung dari sumber. Nilai penuh komponen masuk ke unit pemilik dan tidak dialokasikan melalui nama ketua proyek. Karena itu, pendanaan unit dapat bertambah tanpa perubahan pada jumlah dosen atau relasi proyek–personel.
 
 ### 2.4 Contoh terverifikasi FK
 
@@ -99,7 +99,7 @@ Ledger terbaru merekonsiliasi FK sebagai berikut:
 | HIT direct-owner | Rp360.000.000 |
 | **Total FK** | **Rp1.447.877.060** |
 
-Penjumlahan tersebut sama dengan nilai `reconstructedAmount` FK pada `FINANCIAL_RECONCILIATION.csv`. Perbedaannya dengan `sourceAmount` FK sebesar **Rp392.070.000** bukan kehilangan dana; `sourceAmount` adalah full-counted unit involvement, sedangkan `reconstructedAmount` adalah atribusi fraksional/owner-unit yang dipakai dashboard.
+Total FK **Rp1.447.877.060** terdiri atas **57,1% atribusi personel**, **18,0% laboratorium**, dan **24,9% HIT**. Nilai ini sama dengan `reconstructedAmount` FK pada `FINANCIAL_RECONCILIATION.csv`. `sourceAmount` FK lebih tinggi Rp392.070.000 karena memakai nilai penuh keterlibatan proyek kolaboratif; selisih tersebut bukan dana hilang.
 
 ### 2.5 Jejak audit
 
@@ -108,7 +108,7 @@ Penjumlahan tersebut sama dengan nilai `reconstructedAmount` FK pada `FINANCIAL_
 - [Rekonsiliasi seluruh dimensi](audit/FINANCIAL_RECONCILIATION.csv)
 - [Contoh perhitungan terverifikasi](audit/WORKED_EXAMPLES.csv)
 
-Ledger memiliki **1.570 baris alokasi untuk 917 komponen**. Setiap komponen memiliki allocation rows, total ledger sama dengan total komponen **Rp53.214.620.193**, selisih per komponen **Rp0**, dan unallocated amount pada basis alokasi **Rp0**. Baris ledger tidak memuat nama dosen atau UniID.
+Ledger memiliki **1.570 baris alokasi untuk 917 komponen**. Seluruh komponen memiliki allocation row, total ledger sama dengan total komponen **Rp53.214.620.193**, selisih per komponen **Rp0**, dan dana tidak teralokasi **Rp0**. Hasil ini menjadi bukti bahwa atribusi unit tidak mengubah total institusi.
 
 ## Bab 3 — Keputusan Pengolahan Data
 
@@ -129,13 +129,13 @@ Ledger memiliki **1.570 baris alokasi untuk 917 komponen**. Setiap komponen memi
 
 **Siti Zulaekah** memakai UniID terkonfirmasi **`sz102`**.
 
-Audit terakhir melaporkan **491 kecocokan langsung**, **8 identitas approved di luar master**, **1 pending-master**, dan **8 entri tanpa UniID** dengan nilai atribusi snapshot **Rp0**. Hubungan `personKey` ke UniID belum menjadi field eksplisit di `dashboard.json`, sehingga audit identitas harus memakai CSV relasi dan workbook master, bukan hanya JSON frontend.
+Audit terakhir melaporkan **491 kecocokan langsung**, **8 identitas approved di luar master**, **1 pending-master**, dan **8 entri tanpa UniID** dengan nilai atribusi **Rp0**. Hubungan `personKey` ke UniID belum tersimpan sebagai field eksplisit di `dashboard.json`; audit identitas tetap menggunakan CSV relasi dan workbook master.
 
 ### Ketidaksesuaian angka 0 versus 491 UniID
 
-EDA mencatat **0 UniID existing master pada CSV relasi**, sementara audit identitas mencatat **491 direct master matches**. Ini bukan dua hasil yang menghitung populasi yang sama. Angka 0 berasal dari field/status existing-master yang kosong atau tidak terisi pada artefak CSV yang dipakai saat EDA dibuat; angka 491 berasal dari pencocokan ulang langsung terhadap UniID, nama, fakultas, dan prodi menggunakan workbook master resmi. Intermediate `data/processed/phase3/` juga tidak tersedia pada checkout saat pemeriksaan ini, sehingga perbedaan tidak dapat diuji ulang dari artefak EDA asal.
+EDA mencatat **0 UniID existing master pada CSV relasi**, sedangkan audit identitas menemukan **491 direct master matches**. Angka 0 berasal dari field existing-master yang kosong pada artefak CSV EDA; angka 491 berasal dari pencocokan ulang UniID, nama, fakultas, dan prodi terhadap workbook master resmi. Intermediate `data/processed/phase3/` tidak tersedia saat pemeriksaan, sehingga artefak EDA asal tidak dapat direkonstruksi ulang pada checkout tersebut.
 
-Karena itu, **491 adalah angka audit master yang digunakan untuk status handover**, sedangkan angka 0 harus diperlakukan sebagai masalah kualitas/kelengkapan artefak EDA dan bukan bukti bahwa tidak ada identitas yang cocok. Generator EDA tidak diubah dalam lingkup handover ini; angka tersebut harus diperbaiki atau dijelaskan pada audit generator sebelum EDA berikutnya dipakai sebagai bukti matching.
+Status handover menggunakan **491 kecocokan langsung**. Angka 0 tetap dicatat sebagai ketidaksesuaian artefak EDA, bukan sebagai bukti bahwa tidak ada identitas yang cocok. Generator EDA perlu ditinjau pada pembaruan analisis berikutnya.
 
 ## Bab 4 — Panduan Koreksi dan Pembaruan
 
@@ -199,7 +199,7 @@ npm run build
 python3 scripts/eda/generate_deep_eda.py
 ```
 
-Secara umum, perubahan identitas/unit tidak boleh mengubah total institusi. Perubahan nominal atau eligibility komponen harus mengubah total yang relevan. Perubahan HIT harus mengubah total HIT dan konsolidasi, sedangkan perubahan fakultas dosen harus mengubah atribusi unit tanpa mengubah nilai komponen.
+Perubahan identitas atau unit harus menggeser atribusi tanpa mengubah total institusi. Perubahan nominal atau eligibility komponen harus mengubah total tahun, sumber, kategori, program, dan unit terkait. Perubahan HIT harus terlihat pada total HIT dan konsolidasi.
 
 ## Bab 5 — Status Saat Ini dan Pekerjaan Tersisa
 
@@ -237,7 +237,7 @@ Workbook dan reference berikut tidak disimpan di repository karena privasi:
 - `data mybima.xlsx`;
 - tiga file override historis di `data/reference/`.
 
-Pipeline reproducibility sudah tersedia dan telah diuji melalui staging. Reproduksi penuh pada komputer baru tetap mensyaratkan file privat tersebut, dependency Python, dan keputusan override yang sama.
+Pipeline telah diuji melalui staging. Reproduksi penuh memerlukan workbook privat, dependency Python, dan file override yang sama; tanpa ketiganya, snapshot approved tidak dapat dibangun ulang secara identik.
 
 ### Isu yang belum selesai
 
@@ -247,4 +247,4 @@ Pipeline reproducibility sudah tersedia dan telah diuji melalui staging. Reprodu
 4. **personKey belum menjadi mapping UniID eksplisit di JSON:** gunakan CSV relasi dan master resmi untuk audit identitas.
 5. **Deduplikasi proyek konservatif:** `projectId` adalah pengelompokan yang dipakai pipeline, bukan klaim bahwa seluruh duplikasi lintas sumber telah terbukti hilang.
 
-Dokumen ini menjawab empat kebutuhan handover: temuan data, asal-usul dan distribusi uang, keputusan pengolahan yang sudah disepakati, serta file dan validasi yang harus diperbarui ketika data berubah.
+Status saat ini konsisten pada total institusi, tahun, kategori, sumber, program, laboratorium, HIT, proyek, dan alokasi unit. Pekerjaan tersisa berpusat pada kelengkapan artefak identitas, bukan pada selisih keuangan snapshot.

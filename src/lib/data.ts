@@ -9,6 +9,10 @@ export interface Person {
   matched: boolean;
   pendingUniID?: string | null;
   fractionalValue: number;
+  participationEligible?: boolean;
+  financialAttributionEligible?: boolean;
+  participationSource?: string;
+  participationRole?: string;
   hIndex?: number | null;
   scholarlyOutput?: number | null;
   citations?: number | null;
@@ -16,7 +20,10 @@ export interface Person {
   paper2025?: number | null;
 }
 export const isAttributionPerson = (person: Person) =>
-  person.matched || person.matchStatus === "APPROVED_PENDING_MASTER";
+  person.financialAttributionEligible !== false &&
+  (person.matched || person.matchStatus === "APPROVED_PENDING_MASTER");
+export const isParticipationPerson = (person: Person) =>
+  person.participationEligible !== false && person.matched;
 export interface Component {
   componentId: string;
   projectId: string;
@@ -51,6 +58,8 @@ export interface Project {
   ownerFaculty?: string;
   ownerProdi?: string;
   status?: string;
+  participationSource?: string;
+  memberGroupStatus?: string;
 }
 export interface FacultyProfile {
   faculty: string;
@@ -58,6 +67,11 @@ export interface FacultyProfile {
   uniqueInvolved: number;
   participationRate: number;
   medianFractional: number;
+  trackerLecturers?: number;
+  hitLecturers?: number;
+  overlapLecturers?: number;
+  newFromHit?: number;
+  oldParticipationRate?: number;
 }
 export const facultyNames: Record<string, string> = {
   FAI: "Fakultas Agama Islam",
@@ -88,7 +102,14 @@ export interface DashboardData {
   components: Component[];
   projects: Project[];
   facultyProfiles: FacultyProfile[];
-  qa: Record<string, number>;
+  participationSummary?: {
+    trackerLecturers: number;
+    hitLecturers: number;
+    overlapLecturers: number;
+    newFromHit: number;
+    finalUnique: number;
+  };
+  qa: Record<string, unknown>;
   groupingMethod: string;
 }
 export interface Filters {

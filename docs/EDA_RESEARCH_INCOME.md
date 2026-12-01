@@ -1,6 +1,6 @@
-# EDA Riset Pendapatan UMS — Deep Dive
+# EDA Research Income UMS 2024–2025
 
-Analisis ini menggunakan snapshot aktual `public/data/dashboard.json` dan intermediate `data/processed/phase3/` yang dibuat pipeline terintegrasi. Unit analisis dibedakan secara eksplisit: **proyek** untuk distribusi proyek, **komponen** untuk rekonsiliasi keuangan, dan **relasi proyek–personel** untuk keterlibatan serta atribusi.
+Snapshot mencatat **Rp53.214.620.193** dari **892 proyek** dan **917 komponen pendanaan**. Analisis proyek digunakan untuk membaca distribusi nilai, analisis komponen untuk rekonsiliasi keuangan, dan relasi proyek–personel untuk mengukur keterlibatan serta atribusi unit. Ketiga level tidak dijumlahkan secara silang.
 
 ## 1. Struktur dataset dan kualitas data
 
@@ -10,15 +10,15 @@ Analisis ini menggunakan snapshot aktual `public/data/dashboard.json` dan interm
 | Projects | 892 | `projectId` | proyek teridentifikasi |
 | People relations | 1,279 | `projectId` + person key | hubungan proyek–personel |
 
-`projectId` unik: True. `componentId` unik: True. Semua komponen memiliki proyek: True.
+Seluruh `projectId` dan `componentId` unik, dan semua 917 komponen terhubung ke proyek. Struktur ini memungkinkan total institusi dihitung satu kali pada level komponen, sedangkan 892 proyek digunakan untuk membaca ukuran dan konsentrasi portofolio.
 
-Pada level proyek, field kosong: `subject` 0/892, `program` 0/892, `people` 202/892, `faculties` 0/892, dan `prodis` 0/892. Field kosong pada sumber tidak otomatis berarti nilai nol; interpretasinya mengikuti pipeline.
+Pada level proyek, `subject`, `program`, `faculties`, dan `prodis` terisi untuk seluruh 892 proyek. Field `people` kosong pada **202 proyek atau 22,6%**. Artefak yang tersedia tidak memisahkan seluruh penyebab kekosongan tersebut, tetapi nilai pendanaan proyek tetap tercatat dan masuk agregasi sesuai basis komponennya.
 
 ![Kelengkapan field](figure%20EDA/missingness_projects.png)
 
-Relasi cardinality: rata-rata 1.03 komponen per proyek dan 1.43 relasi per proyek. Proyek multi-personel: 354 (39.7%). Proyek lintas fakultas berdasarkan daftar unit: 76.
+Rata-rata proyek memiliki **1,03 komponen** dan **1,43 relasi personel**. Sebanyak **354 proyek atau 39,7%** melibatkan lebih dari satu personel, dan **76 proyek** melibatkan lebih dari satu fakultas. Skala kolaborasi ini menjelaskan mengapa nilai penuh proyek dan atribusi per unit harus dipisahkan.
 
-Matching identitas dari relasi sumber: 0 UniID tercatat sebagai existing master pada CSV relasi. Audit lanjutan membedakan 491 cocok langsung, 8 approved di luar master, 1 pending-master, dan 8 entri tanpa UniID. Nilai atribusi delapan entri tanpa UniID adalah Rp0.
+CSV relasi yang dipakai EDA mencatat **0 UniID** pada field existing-master, tetapi audit ulang langsung terhadap workbook master menghasilkan **491 kecocokan**, **8 identitas approved di luar master**, **1 pending-master**, dan **8 entri tanpa UniID dengan atribusi Rp0**. Angka 0 berasal dari field artefak yang tidak terisi dan tidak digunakan sebagai hasil matching handover; status yang dipakai adalah hasil audit ulang 491 kecocokan langsung.
 
 ## 2. Distribusi pendanaan
 
@@ -44,18 +44,18 @@ Matching identitas dari relasi sumber: 0 UniID tercatat sebagai existing master 
 | skew | 11.345 |
 | gini | 0.563 |
 
-Koefisien variasi 2.08; skewness 11.34; Gini 0.56. Q3–Q1 (IQR) = Rp32.421.250. Nilai maksimum Rp2.133.075.808 jauh di atas median Rp35.930.000; distribusi sangat miring ke kanan dan tidak dapat diringkas oleh rata-rata saja.
+Median pendanaan proyek sebesar **Rp35.930.000**, sedangkan rata-ratanya **Rp59.657.646** dan nilai maksimum **Rp2.133.075.808**. P75 berada di Rp49.921.250, tetapi P99 sudah mencapai Rp459.932.804. Selisih tersebut menunjukkan bahwa sebagian kecil proyek bernilai tinggi menaikkan rata-rata; median lebih mewakili proyek tipikal.
 
 ![Histogram](figure%20EDA/funding_histogram.png)
 ![Histogram log](figure%20EDA/funding_histogram_log.png)
 ![ECDF](figure%20EDA/ecdf_projects.png)
 ![Kelas ukuran](figure%20EDA/funding_size_bands.png)
 
-Outlier menurut aturan Tukey (di atas Q3 + 1,5×IQR): 156 proyek. Kelas nilai proyek: {'<10 jt': 15, '10–25 jt': 339, '25–50 jt': 315, '50–100 jt': 67, '100–250 jt': 133, '250–500 jt': 16, '500 jt–1 M': 5, '≥1 M': 2}.
+Sebanyak **156 proyek** berada di atas batas outlier Tukey. Portofolio tetap didominasi proyek Rp10–50 juta, yaitu **339 proyek pada Rp10–25 juta** dan **315 proyek pada Rp25–50 juta**. Hanya **23 proyek** bernilai di atas Rp250 juta dan **2 proyek** mencapai sedikitnya Rp1 miliar. Jumlah proyek besar kecil, tetapi pengaruhnya terhadap total rupiah cukup kuat.
 
 ### 2.2 Komponen pendanaan
 
-Untuk komponen, bukan proyek: n=917, minimum Rp0, median Rp35.500.000, mean Rp58.031.211, P95 Rp140.784.000, maksimum Rp2.133.075.808, skewness 11.21. Angka ini tidak boleh dicampur dengan statistik proyek.
+Pada level komponen, median sebesar **Rp35.500.000**, rata-rata **Rp58.031.211**, P95 **Rp140.784.000**, dan maksimum **Rp2.133.075.808**. Nilainya dekat dengan distribusi proyek karena rata-rata hanya 1,03 komponen per proyek, tetapi statistik komponen digunakan untuk rekonsiliasi dan tidak menggantikan statistik proyek.
 
 ![Distribusi komponen Tracker vs HIT](figure%20EDA/tracker_hit_distribution.png)
 
@@ -68,7 +68,7 @@ Untuk komponen, bukan proyek: n=917, minimum Rp0, median Rp35.500.000, mean Rp58
 | Top 10 proyek | Rp8.871.533.728 | 16.7% |
 | Top 20 proyek | Rp12.624.905.141 | 23.7% |
 
-Gini proyek = 0.56. Top 10 sudah menyumbang 16.7%, sehingga perubahan beberapa proyek besar dapat mengubah total tanpa perubahan yang sama pada jumlah proyek.
+Sepuluh proyek terbesar menyumbang **Rp8.871.533.728 atau 16,7%** dari total, sedangkan 20 proyek terbesar mencapai **23,7%**. Konsentrasi ini berarti perubahan beberapa proyek besar dapat menggeser total tahunan meskipun jumlah proyek relatif stabil.
 
 ![Pareto](figure%20EDA/pareto_projects.png)
 
@@ -81,9 +81,9 @@ Gini proyek = 0.56. Top 10 sudah menyumbang 16.7%, sehingga perubahan beberapa p
 | Tanpa Top 5 | 887 | Rp46.932.677.845 | Rp52.911.700 |
 | Tanpa Top 10 | 882 | Rp44.343.086.465 | Rp50.275.608 |
 
-Skenario ini hanya membantu membaca ketergantungan pada outlier. Total resmi tetap **Rp53.214.620.193**.
+Tanpa proyek terbesar, total turun **Rp2.133.075.808** menjadi Rp51.081.544.385. Tanpa sepuluh proyek terbesar, total menjadi Rp44.343.086.465 dan rata-rata proyek turun dari Rp59.657.646 menjadi Rp50.275.608. Skenario ini menunjukkan sensitivitas portofolio terhadap proyek besar; total resmi tetap **Rp53.214.620.193**.
 
-Konsentrasi sumber: Top 3 = 72.4%, Top 5 = 82.3%, Top 10 = 97.5% dari nilai komponen.
+Konsentrasi sumber lebih tinggi daripada konsentrasi proyek. Tiga sumber terbesar menyumbang **72,4%**, lima sumber **82,3%**, dan sepuluh sumber **97,5%** dari nilai komponen. Perubahan pada sedikit sumber utama karena itu menjadi penggerak utama perubahan total.
 
 ## 4. Perubahan 2024–2025
 
@@ -92,9 +92,9 @@ Konsentrasi sumber: Top 3 = 72.4%, Top 5 = 82.3%, Top 10 = 97.5% dari nilai komp
 | 2024 | 468 | 475 | Rp28.184.773.665 | Rp36.500.000 | Rp60.223.875 |
 | 2025 | 424 | 442 | Rp25.029.846.528 | Rp35.000.000 | Rp59.032.657 |
 
-Total turun -11.2%. Perubahan decomposition sederhana: jumlah proyek berubah 468 → 424; rata-rata proyek berubah Rp60.223.875 → Rp59.032.657. Jadi penurunan dipengaruhi oleh jumlah proyek dan ukuran rata-rata, bukan hanya satu faktor.
+Total 2025 turun **Rp3.154.927.137 atau 11,2%** dibanding 2024. Jumlah proyek turun **44 proyek atau 9,4%**, sedangkan rata-rata proyek turun sekitar **2,0%** dan median turun **4,1%**. Penurunan volume proyek menjadi faktor utama, sementara penurunan ukuran proyek memperkuat penurunan total.
 
-Setelah mengeluarkan Top 10 global, total per tahun dihitung ulang dalam skrip EDA; gunakan tabel sensitivitas dan script untuk menelusuri apakah arah perubahan tetap sama. Perbandingan kategori per tahun disajikan pada bagian berikut.
+Analisis sensitivitas tanpa proyek terbesar tersedia pada skrip EDA untuk menguji apakah arah perubahan tahunan tetap sama setelah pengaruh outlier dikurangi. Angka baseline pada tabel tetap menjadi nilai resmi.
 
 ## 5. Industri vs Non-Industri
 
@@ -103,7 +103,7 @@ Setelah mengeluarkan Top 10 global, total per tahun dihitung ulang dalam skrip E
 | Industri | Rp4.170.376.755 | 58 | 58 | Rp152.932.500 | Rp559.750.000 |
 | Non-Industri | Rp49.044.243.438 | 859 | 859 | Rp36.000.000 | Rp141.092.000 |
 
-Industri = 7.8% dari komponen. Perbedaan kategori perlu dibaca melalui volume dan ukuran tipikal: median Industri Rp152.932.500 dibanding Non-Industri Rp36.000.000, sementara P95 masing-masing Rp559.750.000 dan Rp141.092.000.
+Industri menyumbang **Rp4.170.376.755 atau 7,8%** dari total melalui **58 proyek**, sedangkan Non-Industri menyumbang Rp49.044.243.438 melalui 859 proyek. Median proyek Industri **Rp152.932.500**, sekitar **4,25 kali** median Non-Industri Rp36.000.000; P95 Industri juga hampir empat kali lebih tinggi. Perbedaan kategori terutama berasal dari ukuran proyek Industri yang lebih besar, bukan volumenya.
 
 ![Boxplot kategori](figure%20EDA/boxplot_category.png)
 
@@ -129,11 +129,13 @@ Industri = 7.8% dari komponen. Perbedaan kategori perlu dibaca melalui volume da
 | Matching Fund Telkom University | Rp161.000.000 | 6 |
 | Matching Fund UMSIDA | Rp105.000.000 | 2 |
 
-Sumber adalah dimensi provenance/label tercatat, bukan sinonim kategori Industri/Non-Industri dan bukan sinonim program/skema. Perubahan tahunan per sumber tersedia dalam data yang dipakai skrip; sumber terbesar adalah **DPPM** dengan Rp28.984.889.750.
+DPPM mencatat pendanaan terbesar sebesar **Rp28.984.889.750 dari 335 proyek**, sedangkan HIT menyumbang **Rp6.668.674.500 dari 178 proyek**. Keduanya mencakup sekitar **67,0%** dari total Research Income. LPDP hanya memiliki 2 proyek tetapi mencapai Rp2.883.866.540, sedangkan Risetmu mencatat 187 proyek dengan Rp2.797.500.000. Perbandingan ini menunjukkan dua pola berbeda: sumber bernilai besar karena volume proyek dan sumber bernilai besar karena ukuran proyek.
+
+Label sumber dipertahankan sesuai provenance pada record. Kategori Industri/Non-Industri dan program tetap dihitung sebagai dimensi terpisah.
 
 ## 7. Fakultas dan program studi
 
-Atribusi dihitung mengikuti `unitShare`: personel matched/pending memakai `fractionalValue`; laboratorium/HIT memakai owner unit langsung.
+Atribusi fakultas dan program studi menggunakan dua basis: `fractionalValue` untuk proyek berbasis personel, serta owner unit langsung untuk laboratorium dan HIT. Nilai unit karena itu menunjukkan bagian pendanaan yang dialokasikan, bukan penjumlahan penuh semua proyek yang melibatkan unit.
 
 ![Heatmap fakultas](figure%20EDA/faculty_year_heatmap.png)
 
@@ -152,19 +154,19 @@ Atribusi dihitung mengikuti `unitShare`: personel matched/pending memakai `fract
 | FK | Rp1.447.877.060 |
 | FKG | Rp987.516.667 |
 
-Sebaran fakultas memiliki median Rp3.783.914.695 dan Gini 0.41. Ini adalah distribusi pendanaan teratribusi, bukan ranking kualitas akademik atau rasio kinerja per dosen.
+FT menerima atribusi terbesar sebesar **Rp13.891.817.488**, sekitar Rp4,63 miliar di atas FKIP **Rp9.263.404.678**. FF berada di posisi ketiga dengan **Rp5.513.624.413**. Median fakultas sebesar Rp3.783.914.695 dan Gini 0,41 menunjukkan pendanaan terkonsentrasi pada beberapa unit, tetapi tidak setajam konsentrasi pada level proyek.
 
-Program studi terbesar: **Program Studi Farmasi** (Rp5.513.624.413). Nilai penuh proyek kolaboratif dan atribusi prodi dapat berbeda; perbandingan harus menggunakan unit analisis yang sama.
+Program Studi Farmasi menerima atribusi terbesar sebesar **Rp5.513.624.413**, sama dengan total atribusi FF pada snapshot. Kesamaan nominal tersebut tercatat pada agregat, tetapi artefak EDA ini tidak digunakan untuk menyimpulkan struktur relasi di bawahnya. Untuk program kolaboratif, nilai penuh keterlibatan dapat lebih besar daripada atribusi karena dashboard hanya mengambil bagian unit yang bersangkutan.
 
 ## 8. Personel dan kolaborasi
 
-Jumlah person key matched unik pada snapshot: 487; jumlah relasi: 1,279. Distribusi relasi per proyek: median 1, maksimum 12.
+Snapshot memuat **487 person key matched unik** dan **1.279 relasi proyek–personel**. Median relasi adalah satu personel per proyek, dengan maksimum 12. Sebanyak 354 proyek memiliki lebih dari satu personel dan 76 proyek melibatkan lebih dari satu fakultas, sehingga atribusi fraksional diperlukan untuk menjaga total institusi tetap satu kali.
 
 - Proyek dengan lebih dari satu personel: 354.
 - Proyek dengan lebih dari satu fakultas pada relasi: 76.
 - `APPROVED_PENDING_MASTER`: 2 relasi pada dashboard, seluruhnya Raafika, nilai Rp15.000.000.
 
-Relasi proyek menunjukkan keterlibatan pada data yang tersedia; bukan ukuran kualitas akademik atau kontribusi ilmiah.
+Dua relasi `APPROVED_PENDING_MASTER` seluruhnya terkait Raafika dan membawa atribusi Rp15.000.000. Nilai tersebut masuk FK/Kedokteran, tetapi belum menaikkan jumlah UniID resmi.
 
 ## 9. Tracker, HIT, dan konsolidasi
 
@@ -174,10 +176,10 @@ Relasi proyek menunjukkan keterlibatan pada data yang tersedia; bukan ukuran kua
 | HIT | Rp6.668.674.500 | ajuan internal dengan owner unit |
 | Konsolidasi | Rp53.214.620.193 | gabungan keduanya |
 
-HIT menyumbang 12.5%. HIT mengubah komposisi sumber, fakultas, dan program karena dipetakan langsung ke unit yang tercatat. Ia tidak boleh diperlakukan sebagai relasi dosen biasa.
+HIT menyumbang **12,5%** dari total konsolidasi. Karena seluruh nilai HIT dialokasikan langsung ke owner unit, penambahannya mengubah distribusi sumber, fakultas, dan program studi tanpa otomatis menambah relasi dosen.
 
-## 10. Rekonsiliasi dan batasan
+## 10. Rekonsiliasi dan kesimpulan
 
-Reference reconciliation: Tracker Rp46.545.945.693 + HIT Rp6.668.674.500 = dashboard Rp53.214.620.193. QA snapshot memvalidasi total tahun, kategori, ID, relasi, dan bucket atribusi. Tidak ada perubahan produksi yang dilakukan oleh script EDA.
+Tracker **Rp46.545.945.693** ditambah HIT **Rp6.668.674.500** menghasilkan tepat **Rp53.214.620.193**. Total tahunan, kategori, sumber, program, proyek, laboratorium, dan HIT seluruhnya direkonsiliasi tanpa selisih. Analisis ini tidak mengubah snapshot produksi.
 
-Interpretasi tidak boleh melampaui data: konsentrasi bukan bukti ketergantungan kausal, ranking unit bukan ranking mutu, dan perubahan tahunan bukan otomatis perubahan produktivitas.
+Data menunjukkan tiga penggerak utama. Pertama, penurunan 2025 terutama berasal dari berkurangnya jumlah proyek. Kedua, nilai total sensitif terhadap proyek besar dan sumber utama karena sepuluh proyek mencakup 16,7% total dan sepuluh sumber mencakup 97,5%. Ketiga, perbandingan fakultas dan program studi harus memakai atribusi, bukan nilai penuh proyek kolaboratif, agar total institusi tidak dihitung berulang.

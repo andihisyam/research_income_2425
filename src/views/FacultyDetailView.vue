@@ -16,6 +16,7 @@ import {
   hasScrollBelow,
   interactiveBarStates,
   isAttributionPerson,
+  isParticipationPerson,
   normalizedBarPercent,
   rpFull,
   rpShort,
@@ -85,7 +86,7 @@ function uniquePeople(code: string) {
   const map = new Map<string, Person>();
   for (const p of s.data?.projects || [])
     for (const x of p.people)
-      if (x.matched && x.faculty === code) map.set(x.personKey, x);
+      if (isParticipationPerson(x) && x.faculty === code) map.set(x.personKey, x);
   return [...map.values()];
 }
 const people = computed(() => uniquePeople(faculty.value));

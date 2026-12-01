@@ -6,12 +6,22 @@ from collections import defaultdict
 from datetime import date, datetime
 from pathlib import Path
 from openpyxl import load_workbook
+from scripts.pipeline.hit_participation import (
+    build_master_indexes,
+    build_participation_person,
+    match_member_group,
+    resolve_person,
+    summarize_faculty_participation,
+)
 
 ROOT=Path(__file__).resolve().parents[2]
 REV=Path(os.environ.get('PIPELINE_OUTPUT_DIR', ROOT/'data/processed/phase3')).resolve()
 INPUT=Path(os.environ.get('PIPELINE_INPUT_DIR', ROOT/'data/raw')).resolve()
 OUT=Path(os.environ.get('PIPELINE_PRODUCTION_DIR', ROOT/'data/processed/dashboard')).resolve()
 OUT.mkdir(parents=True,exist_ok=True)
+REFERENCE=Path(os.environ.get('PIPELINE_REFERENCE_DIR', ROOT/'data/reference')).resolve()
+HIT_AUDIT_OUT=REV.parent/'hit_participation_audit'
+HIT_AUDIT_OUT.mkdir(parents=True,exist_ok=True)
 
 
 def rows(path):
@@ -28,7 +38,7 @@ def metric(v):
 def clean(v, fallback='Belum teridentifikasi'):
     v=re.sub(r'\s+',' ',str(v or '')).strip()
     return v or fallback
-PENDING_MASTER_OVERRIDES=json.loads((Path(os.environ.get('PIPELINE_REFERENCE_DIR', ROOT/'data/reference'))/'approved_pending_master_overrides.json').read_text(encoding='utf-8'))
+PENDING_MASTER_OVERRIDES=json.loads((REFERENCE/'approved_pending_master_overrides.json').read_text(encoding='utf-8'))
 PENDING_MASTER_BY_LINK={(r['projectId'],clean(r['extractedName']).lower()):r for r in PENDING_MASTER_OVERRIDES}
 
 def source_label(funder, manager):
@@ -74,7 +84,28 @@ HIT_FACULTY={
 HIT_STATUSES={'Disetujui','Laporan','Monev','Revisi Laporan','Selesai'}
 
 def hit_rows():
-    sheet=load_workbook(INPUT/'data mybima.xlsx',read_only=True,data_only=True)['1_Ajuan']
+    workbook=load_workbook(INPUT/'data mybima.xlsx',read_only=True,data_only=True)
+    member_sheet=workbook['2_Anggota_Dosen']
+    member_records=member_sheet.iter_rows(values_only=True)
+    member_index={name:i for i,name in enumerate(next(member_records))}
+    member_groups=defaultdict(list)
+    for row in member_records:
+        if not row or len(row)<len(member_index): continue
+        group_id=clean(row[member_index['ID Ajuan']],'')
+        if not group_id: continue
+        member_groups[group_id].append({
+            'name':clean(row[member_index['Nama']],'Nama belum tersedia'),
+            'identifier':clean(row[member_index['NIK']],'')
+        })
+    master_sheet=load_workbook(INPUT/'Master Data Author UMS.xlsx',read_only=True,data_only=True)['Master Data Author UMS']
+    master_records=master_sheet.iter_rows(values_only=True)
+    master_headers=list(next(master_records))
+    master_rows=[dict(zip(master_headers,row)) for row in master_records if any(v is not None for v in row)]
+    alias_rows=rows(REFERENCE/'user_confirmed_name_overrides.csv')
+    aliases={r.get('raw_name',''):r.get('UniID/synthetic ID','') for r in alias_rows}
+    indexes=build_master_indexes(master_rows,aliases)
+    audit=[]
+    sheet=workbook['1_Ajuan']
     records=sheet.iter_rows(values_only=True)
     index={name:i for i,name in enumerate(next(records))}
     result=[]
@@ -85,20 +116,71 @@ def hit_rows():
         status=clean(row[index['Status']],'')
         if year not in (2024,2025) or status not in HIT_STATUSES: continue
         faculty_raw=clean(row[index['Fakultas']])
+        hit_id=str(row[index['ID']])
+        title=clean(row[index['Judul']],'Judul belum tersedia')
+        lead_name=clean(row[index['Ketua']],'Nama belum tersedia')
+        lead_identifier=clean(row[index['NIK Ketua']],'')
+        lead_resolution=resolve_person(lead_identifier,lead_name,indexes)
+        verified={}
+        audit.append({
+            'hitProjectId':f'HIT-{hit_id}','sourceRole':'ketua','rawName':lead_name,
+            'rawIdentifier':lead_identifier,'resolutionStatus':lead_resolution['status'],
+            'matchedUniID':lead_resolution.get('UniID') or '',
+            'memberGroupStatus':'not_applicable'
+        })
+        member_group={'status':'unmatched','groupId':None}
+        if lead_resolution.get('record'):
+            person=build_participation_person(lead_resolution['record'],'HIT',f'HIT-{hit_id}','ketua')
+            verified[person['personKey']]=person
+            member_group=match_member_group(lead_resolution['UniID'],title,member_groups)
+        if member_group['status']=='matched':
+            for member in member_groups[member_group['groupId']]:
+                resolution=resolve_person(member['identifier'],member['name'],indexes)
+                audit.append({
+                    'hitProjectId':f'HIT-{hit_id}','sourceRole':'anggota','rawName':member['name'],
+                    'rawIdentifier':member['identifier'],'resolutionStatus':resolution['status'],
+                    'matchedUniID':resolution.get('UniID') or '',
+                    'memberGroupStatus':member_group['status']
+                })
+                if resolution.get('record'):
+                    person=build_participation_person(resolution['record'],'HIT',f'HIT-{hit_id}','anggota')
+                    verified[person['personKey']]=person
+        elif lead_resolution.get('record'):
+            audit.append({
+                'hitProjectId':f'HIT-{hit_id}','sourceRole':'anggota_group','rawName':'',
+                'rawIdentifier':'','resolutionStatus':'not_resolved',
+                'matchedUniID':'','memberGroupStatus':member_group['status']
+            })
         result.append({
-            'id':str(row[index['ID']]),'year':year,'period':period,
-            'title':clean(row[index['Judul']],'Judul belum tersedia'),
-            'lead':clean(row[index['Ketua']],'Nama belum tersedia'),
-            'leadNik':clean(row[index['NIK Ketua']],'—'),
+            'id':hit_id,'year':year,'period':period,
+            'title':title,
+            'lead':lead_name,
+            'leadNik':lead_identifier or '—',
             'faculty':HIT_FACULTY.get(faculty_raw,faculty_raw),
             'facultyRaw':faculty_raw,'prodi':clean(row[index['Prodi']]),
             'scheme':clean(row[index['Nama Skema']],clean(row[index['Skema']],'HIT')),
             'researchType':clean(row[index['Jenis Penelitian']],'—'),
             'status':status,'approvedValue':n(row[index['Dana Disetujui']]),
             'proposedValue':n(row[index['Usulan Dana Total']] or row[index['Usulan Dana']]),
-            'sdg':clean(row[index['SDG Utama']],'—'),
+            'sdg':clean(row[index['SDG Utama']],'—'),'people':list(verified.values()),
+            'memberGroupStatus':member_group['status'],
+            'verifiedLecturerCount':len(verified),
         })
     assert len(result)==178 and sum(x['approvedValue'] for x in result)==6668674500
+    audit_fields=['hitProjectId','sourceRole','rawName','rawIdentifier','resolutionStatus','matchedUniID','memberGroupStatus']
+    with (HIT_AUDIT_OUT/'hit_identity_audit_private.csv').open('w',encoding='utf-8-sig',newline='') as fobj:
+        writer=csv.DictWriter(fobj,fieldnames=audit_fields);writer.writeheader();writer.writerows(audit)
+    summary={
+        'eligibleProjects':len(result),
+        'projectsWithVerifiedLecturers':sum(bool(x['people']) for x in result),
+        'projectsWithMatchedMemberGroup':sum(x['memberGroupStatus']=='matched' for x in result),
+        'verifiedProjectPersonRelations':sum(len(x['people']) for x in result),
+        'uniqueVerifiedLecturers':len({x['personKey'] for r in result for x in r['people']}),
+        'unmatchedIdentityRows':sum(r['resolutionStatus']=='unmatched' for r in audit),
+        'ambiguousIdentityRows':sum(r['resolutionStatus']=='ambiguous_name' for r in audit),
+        'unresolvedMemberGroups':sum(x['memberGroupStatus']!='matched' for x in result),
+    }
+    (HIT_AUDIT_OUT/'hit_identity_summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
     return result
 
 def main():
@@ -152,7 +234,7 @@ def main():
     for r in hit:
         pid=f"HIT-{r['id']}"
         comps.append({'componentId':f'{pid}-DANA','projectId':pid,'year':r['year'],'month':'—','manager':'DPPM','subject':'Belum terpetakan','program':'HIT','sourceRaw':'HIT','sourceStandard':'HIT','sourceNote':'Dana hibah internal HIT.','category':'Non-Industri','value':r['approvedValue'],'sourceCell':f"1_Ajuan!ID={r['id']}"})
-        projects.append({'projectId':pid,'year':r['year'],'title':r['title'],'manager':'DPPM','subject':'Belum terpetakan','program':'HIT','sourceRaw':'HIT','sourceStandard':'HIT','categories':['Non-Industri'],'value':r['approvedValue'],'componentCount':1,'people':[],'internalPeopleNames':[r['lead']],'faculties':[r['faculty']],'prodis':[r['prodi']],'ownerFaculty':r['faculty'],'ownerProdi':r['prodi'],'status':r['status']})
+        projects.append({'projectId':pid,'year':r['year'],'title':r['title'],'manager':'DPPM','subject':'Belum terpetakan','program':'HIT','sourceRaw':'HIT','sourceStandard':'HIT','categories':['Non-Industri'],'value':r['approvedValue'],'componentCount':1,'people':r['people'],'internalPeopleNames':[x['name'] for x in r['people']],'faculties':[r['faculty']],'prodis':[r['prodi']],'ownerFaculty':r['faculty'],'ownerProdi':r['prodi'],'status':r['status'],'participationSource':'HIT','memberGroupStatus':r['memberGroupStatus']})
     (OUT/'hit_projects.json').write_text(json.dumps(hit,ensure_ascii=False,indent=2),encoding='utf-8')
     annual=[]
     for y in (2024,2025):
@@ -160,8 +242,54 @@ def main():
         annual.append({'year':y,'total':sum(x['value'] for x in yc),'industry':sum(x['value'] for x in yc if x['category']=='Industri'),'nonIndustry':sum(x['value'] for x in yc if x['category']=='Non-Industri'),'unclassified':sum(x['value'] for x in yc if x['category']=='Belum diklasifikasi')})
     metrics=json.loads((REV/'MATCHING_QA'/'qa_metrics.json').read_text())
     pending_master_value=sum(x['fractionalValue'] for p in projects for x in p['people'] if x['matchStatus']=='APPROVED_PENDING_MASTER')
-    faculty_profiles=[{'faculty':r['faculty'],'allLecturers':n(r.get('all_lecturers')),'uniqueInvolved':n(r.get('unique_involved')),'participationRate':f(r.get('participation_rate')),'medianFractional':f(r.get('median_fractional'))} for r in rows(REV/'REVISED_ANALYSIS'/'faculty_analysis.csv') if r.get('faculty')]
-    payload={'generatedAt':datetime.now().astimezone().isoformat(timespec='seconds'),'sourceRevisionMtime':datetime.fromtimestamp((REV/'PROJECT_LEVEL_DATA'/'project_level.csv').stat().st_mtime).astimezone().isoformat(timespec='seconds'),'annual':annual,'components':comps,'projects':projects,'facultyProfiles':faculty_profiles,'qa':metrics,'groupingMethod':'ID proyek dibentuk konservatif dari tahun, unit pengelola, judul ternormalisasi, sheet sumber, dan baris sumber; baris hanya digabung bila seluruh kunci sama. Karena deduplikasi lintas sumber belum dibuktikan independen, jumlah ditulis sebagai proyek teridentifikasi.'}
+    old_profiles={r['faculty']:r for r in rows(REV/'REVISED_ANALYSIS'/'faculty_analysis.csv') if r.get('faculty')}
+    master_rows=[]
+    master_sheet=load_workbook(INPUT/'Master Data Author UMS.xlsx',read_only=True,data_only=True)['Master Data Author UMS']
+    master_records=master_sheet.iter_rows(values_only=True); master_headers=list(next(master_records))
+    for row in master_records:
+        if any(v is not None for v in row): master_rows.append(dict(zip(master_headers,row)))
+    master_counts=defaultdict(set)
+    for row in master_rows:
+        uid=clean(row.get('UniID'),''); faculty=clean(row.get('Fakultas'),'')
+        if uid and faculty: master_counts[faculty].add(uid)
+    tracker_by_faculty=defaultdict(set); hit_by_faculty=defaultdict(set)
+    for project in projects:
+        target=hit_by_faculty if project['program']=='HIT' else tracker_by_faculty
+        for person in project['people']:
+            if person.get('matched') and person.get('participationEligible',True) and person.get('faculty') in master_counts:
+                target[person['faculty']].add(person['personKey'])
+    participation_rows=summarize_faculty_participation(
+        tracker_by_faculty,hit_by_faculty,{k:len(v) for k,v in master_counts.items()}
+    )
+    faculty_profiles=[]
+    for r in participation_rows:
+        old=old_profiles.get(r['faculty'],{})
+        faculty_profiles.append({
+            'faculty':r['faculty'],'allLecturers':r['totalMasterLecturers'],
+            'uniqueInvolved':r['finalUnique'],'participationRate':r['newRate'],
+            'medianFractional':f(old.get('median_fractional')),
+            'trackerLecturers':r['trackerLecturers'],'hitLecturers':r['hitLecturers'],
+            'overlapLecturers':r['overlap'],'newFromHit':r['newFromHit'],
+            'oldParticipationRate':r['oldRate']
+        })
+    tracker_keys={key for values in tracker_by_faculty.values() for key in values}
+    hit_keys={key for values in hit_by_faculty.values() for key in values}
+    participation_summary={
+        'trackerLecturers':len(tracker_keys),'hitLecturers':len(hit_keys),
+        'overlapLecturers':len(tracker_keys & hit_keys),
+        'newFromHit':len(hit_keys-tracker_keys),'finalUnique':len(tracker_keys|hit_keys)
+    }
+    with (HIT_AUDIT_OUT/'faculty_participation_before_after.csv').open('w',encoding='utf-8-sig',newline='') as fobj:
+        fields=['faculty','trackerLecturers','hitLecturers','overlap','newFromHit','finalUnique','totalMasterLecturers','oldRate','newRate']
+        writer=csv.DictWriter(fobj,fieldnames=fields);writer.writeheader();writer.writerows(participation_rows)
+    (HIT_AUDIT_OUT/'participation_summary.json').write_text(json.dumps(participation_summary,ensure_ascii=False,indent=2),encoding='utf-8')
+    metrics.update({
+        'hit_verified_unique_lecturers':participation_summary['hitLecturers'],
+        'hit_tracker_overlap_lecturers':participation_summary['overlapLecturers'],
+        'hit_additional_unique_lecturers':participation_summary['newFromHit'],
+        'final_unique_participating_lecturers':participation_summary['finalUnique'],
+    })
+    payload={'generatedAt':datetime.now().astimezone().isoformat(timespec='seconds'),'sourceRevisionMtime':datetime.fromtimestamp((REV/'PROJECT_LEVEL_DATA'/'project_level.csv').stat().st_mtime).astimezone().isoformat(timespec='seconds'),'annual':annual,'components':comps,'projects':projects,'facultyProfiles':faculty_profiles,'participationSummary':participation_summary,'qa':metrics,'groupingMethod':'ID proyek dibentuk konservatif dari tahun, unit pengelola, judul ternormalisasi, sheet sumber, dan baris sumber; baris hanya digabung bila seluruh kunci sama. Karena deduplikasi lintas sumber belum dibuktikan independen, jumlah ditulis sebagai proyek teridentifikasi.'}
     (OUT/'dashboard.json').write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     metadata={'refreshDate':payload['generatedAt'],'sources':['Research Income _ Januari - Desember 24 dan 25.xlsx','Research_Income_Tracker_2024_2025.xlsx','data mybima.xlsx','Keluaran pipeline terintegrasi repository'],'baseline':annual,'coverage':{'matchedFraction':metrics['fraction_matched']-pending_master_value,'approvedPendingMaster':pending_master_value,'unallocatedFraction':metrics['fraction_unallocated'],'withoutInternalNames':metrics['projects_without_names_value']},'limitations':['Snapshot statis, bukan data waktu nyata.','DPPM dapat mencerminkan unit/program yang tercatat; pemberi dana akhir tidak disimpulkan tanpa verifikasi.','Pendanaan proyek dipetakan secara proporsional melalui personel internal; pendapatan laboratorium dan HIT dipetakan langsung melalui program studi/unit pemilik yang tercatat pada sumber.','Identitas berstatus APPROVED_PENDING_MASTER dapat masuk atribusi unit yang dikonfirmasi mentor, tetapi tidak dihitung sebagai UniID master atau participation rate.','Tahun HIT mengikuti tahun pada Tgl Ajuan, sama dengan Pivot Table 1 pada data mybima.xlsx.','Jumlah proyek adalah proyek teridentifikasi dengan pengelompokan konservatif, bukan klaim deduplikasi universal.']}
     (OUT/'metadata.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2),encoding='utf-8')

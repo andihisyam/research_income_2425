@@ -1,35 +1,72 @@
-# Metodologi Penghitungan
+# Metodologi Penghitungan Research Income
 
-## Prinsip dasar
+## Basis penghitungan institusi
 
-Pendanaan institusi dihitung dari komponen pendanaan satu kali. Tabel personel hanya digunakan untuk atribusi unit dan analisis keterlibatan, bukan untuk menjumlahkan ulang total institusi.
+Total Research Income dihitung dari **917 komponen pendanaan**, masing-masing satu kali. Hasilnya adalah **Rp53.214.620.193**, terdiri atas **Rp46.545.945.693 dari Tracker/non-HIT** dan **Rp6.668.674.500 dari HIT**.
 
-## Atribusi personel fraksional
+```text
+Total institusi = Σ nilai componentId yang eligible
+Total institusi = Rp46.545.945.693 + Rp6.668.674.500
+                  = Rp53.214.620.193
+```
 
-Jika sebuah proyek bernilai Rp100 juta memiliki dua dosen internal dengan bagian yang sama, masing-masing menerima atribusi statistik Rp50 juta. Total institusi tetap Rp100 juta, bukan Rp200 juta.
+`projectId` menghubungkan satu atau beberapa komponen ke proyek yang sama. Nilai proyek tidak dijumlahkan kembali setelah komponen masuk total institusi. Tabel relasi personel juga tidak menjadi basis penjumlahan total; tabel tersebut hanya membagi nilai ke fakultas, program studi, dan personel.
 
-Pipeline menyimpan `fractionalValue` pada relasi dosen–proyek. Frontend menghitung `unitShare` dari jumlah atribusi personel yang sesuai dibagi nilai proyek, lalu mengalikan share tersebut ke setiap komponen proyek.
+## Atribusi proyek berbasis personel
 
-## Kepemilikan langsung
+Setiap relasi dosen–proyek menyimpan `fractionalValue`. Atribusi unit dihitung dari porsi seluruh personel internal unit tersebut terhadap nilai proyek penuh, kemudian diterapkan ke setiap komponen proyek.
 
-Jika proyek memiliki `ownerFaculty` atau `ownerProdi`, `unitShare` menggunakan pemilik tersebut secara langsung. Ini dipakai untuk pendapatan laboratorium dan proyek HIT yang unitnya tercatat pada sumber. Nilainya tidak dialokasikan melalui nama ketua proyek.
+```text
+unitShare = Σ fractionalValue personel unit / nilai penuh proyek
+atribusi unit pada komponen = unitShare × nilai komponen
+```
 
-## HIT
+Proyek Rp100 juta yang melibatkan satu dosen FT dan satu dosen FKG dengan bagian sama menghasilkan atribusi Rp50 juta bagi masing-masing fakultas. Jika FT memiliki tiga dari empat bagian personel dan FKG satu bagian, atribusinya menjadi Rp75 juta untuk FT dan Rp25 juta untuk FKG. Pada kedua contoh, total institusi tetap Rp100 juta.
 
-`build_data.py` membaca sheet `1_Ajuan` dari `data mybima.xlsx`, memilih tahun 2024–2025 dan status `Disetujui`, `Laporan`, `Monev`, `Revisi Laporan`, atau `Selesai`. Nilai yang dipakai adalah `Dana Disetujui`. HIT dimasukkan sebagai `program: HIT`, kategori `Non-Industri`, dan owner fakultas/prodi dari ajuan.
+Metode ini membedakan dua ukuran:
 
-Kontribusi HIT saat ini Rp6.668.674.500. Integrasi ini menjelaskan selisih antara tracker Rp46.545.945.693 dan dashboard Rp53.214.620.193.
+- nilai penuh proyek menunjukkan besarnya proyek yang melibatkan suatu unit;
+- nilai teratribusi menunjukkan bagian proyek yang dialokasikan secara statistik kepada unit.
 
-## Identitas
+Dashboard menggunakan nilai teratribusi untuk KPI fakultas dan program studi. Nilai penuh proyek kolaboratif tidak dijumlahkan pada setiap unit karena cara itu akan menggandakan total institusi.
 
-Matching dilakukan oleh `scripts/pipeline/phase3_revision.py` dari workbook matching dan override historis. Snapshot memakai nama, fakultas, prodi, dan status hasil relasi tersebut. Pipeline juga membandingkan UniID, nama, fakultas, dan prodi langsung dengan sheet `Master Data Author UMS` sebelum matching.
+## Pendapatan dengan pemilik unit langsung
 
-Raafika memiliki status `APPROVED_PENDING_MASTER`, pending UniID `Rsd554`, FK, dan Kedokteran. Nilai Rp15 juta boleh masuk atribusi unit yang sudah dikonfirmasi, tetapi tidak dihitung sebagai UniID master atau denominator participation rate.
+Pendapatan laboratorium dan HIT menggunakan `ownerFaculty` dan `ownerProdi` dari sumber. Seluruh nilai komponen dialokasikan ke unit tersebut tanpa melalui pembagian personel.
 
-## Filter dan dashboard
+Perbedaan basis ini terlihat pada FK. Total FK **Rp1.447.877.060** terdiri atas:
 
-`baseMatch` memfilter tahun, kategori, sumber, program, dan bidang. `unitShare` kemudian menerapkan filter fakultas/prodi. `filteredValue` digunakan KPI, `groupWeighted` digunakan ranking sumber/program, dan `annualBreakdown` digunakan grafik tahunan. Modal membangun daftar proyek dari predicate yang sama agar nominal rincian mengikuti grafik.
+| Basis atribusi | Nilai |
+|---|---:|
+| Proyek berbasis personel | Rp826.970.000 |
+| Laboratorium | Rp260.907.060 |
+| HIT | Rp360.000.000 |
+| **Total FK** | **Rp1.447.877.060** |
 
-## Pembulatan
+Pendapatan laboratorium dan HIT dapat menaikkan total unit tanpa menaikkan jumlah dosen yang terlibat. Karena itu, total pendanaan unit dan tingkat partisipasi dosen tidak menggunakan denominator yang sama.
 
-Atribusi disimpan dengan presisi penuh. Pembulatan digunakan saat tampilan nominal atau laporan, bukan saat membentuk total sumber.
+## Konsolidasi HIT
+
+Data HIT berasal dari sheet `1_Ajuan` pada `data mybima.xlsx`. Pipeline memilih periode 2024–2025, status `Disetujui`, `Laporan`, `Monev`, `Revisi Laporan`, atau `Selesai`, serta memakai `Dana Disetujui` sebagai nominal. Record yang lolos dicatat sebagai program HIT, kategori Non-Industri, dan dialokasikan langsung ke fakultas/program studi pemilik ajuan.
+
+HIT menyumbang **Rp6.668.674.500 atau 12,5%** dari total konsolidasi. Nilai tersebut menambah Tracker/non-HIT **Rp46.545.945.693** menjadi **Rp53.214.620.193**; HIT bukan pengganti atau koreksi terhadap nilai Tracker.
+
+## Kategori, tahun, sumber, dan program
+
+Setiap komponen membawa tahun, kategori, sumber, dan program. Penjumlahan kategori menghasilkan **Rp4.170.376.755 Industri** dan **Rp49.044.243.438 Non-Industri**, tepat sama dengan total institusi. Penjumlahan tahun menghasilkan **Rp28.184.773.665 untuk 2024** dan **Rp25.029.846.528 untuk 2025**, juga tanpa selisih.
+
+Label sumber digunakan sesuai catatan provenance pada data. Label tersebut tidak ditukar dengan kategori atau program. Koreksi label sumber dapat mengubah distribusi analitis tanpa mengubah total institusi selama nominal komponen tetap sama.
+
+## Identitas dan pengecualian
+
+Pipeline mencocokkan UniID, nama, fakultas, dan program studi terhadap `Master Data Author UMS`, lalu menerapkan workbook matching dan override historis yang sudah disetujui. UniID menjadi kunci identitas; nama saja tidak cukup untuk mengubah atribusi.
+
+Raafika berstatus `APPROVED_PENDING_MASTER` dengan pending UniID `Rsd554`, FK, dan Kedokteran. Atribusi **Rp15.000.000** masuk ke unit yang telah dikonfirmasi, tetapi tidak masuk populasi UniID resmi atau denominator partisipasi sampai master diperbarui.
+
+## Penggunaan angka di dashboard
+
+`baseMatch` memilih record berdasarkan tahun, kategori, sumber, program, dan bidang. `unitShare` menerapkan porsi fakultas atau program studi. `filteredValue` membentuk KPI, `groupWeighted` membentuk distribusi sumber/program, dan `annualBreakdown` membentuk grafik tahunan. Modal proyek menggunakan predicate yang sama agar rincian dan agregat tetap konsisten.
+
+## Presisi dan pembulatan
+
+Pipeline mempertahankan presisi penuh pada alokasi fraksional. Pembulatan hanya diterapkan pada tampilan dan laporan. Ledger membuktikan bahwa total 1.570 baris alokasi tetap sama dengan total 917 komponen, dengan selisih per komponen Rp0 dan dana tidak teralokasi Rp0.
