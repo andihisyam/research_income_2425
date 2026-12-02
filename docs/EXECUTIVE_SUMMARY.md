@@ -22,6 +22,6 @@ Sebagai contoh, total FK sebesar **Rp1.447.877.060** terbentuk dari **Rp826.970.
 
 ## Hal yang masih memerlukan perhatian
 
-Audit identitas menghasilkan **491 kecocokan langsung dengan master**, **8 identitas yang disetujui di luar master**, **1 pending-master**, dan **8 entri tanpa UniID dengan atribusi Rp0**. Artefak EDA lama mencatat 0 existing-master karena field sumbernya tidak terisi; angka itu tidak sebanding dengan audit ulang langsung dan tidak digunakan sebagai status handover.
+Audit identitas menghasilkan **491 kecocokan langsung dengan master**, **8 identitas yang disetujui di luar master**, **1 pending-master**, dan **8 entri tanpa UniID dengan atribusi Rp0**.
 
-Raafika tetap berstatus `APPROVED_PENDING_MASTER` dengan atribusi **Rp15.000.000** ke FK/Kedokteran. Nilainya masuk atribusi unit, tetapi belum menambah populasi UniID resmi atau denominator keterlibatan. Status ini harus dipertahankan sampai workbook master diperbarui dan dampaknya diuji.
+Raafika tetap berstatus `APPROVED_PENDING_MASTER` dengan atribusi **Rp15.000.000** ke FK/Kedokteran. Ia belum tercantum dalam populasi master resmi, tetapi sudah masuk denominator dan pembilang partisipasi FK berdasarkan konfirmasi pengelola. Ketika workbook master diperbarui, pipeline harus memastikan identitas tersebut tidak dihitung dua kali.

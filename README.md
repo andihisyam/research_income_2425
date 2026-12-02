@@ -1,39 +1,73 @@
 # Dasbor Research Income UMS
 
-Aplikasi statis Vue 3 untuk memantau pendanaan penelitian UMS 2024–2025. Dashboard membaca snapshot JSON yang dibangun dari tracker penelitian, master author, dan integrasi HIT.
+Dashboard Research Income UMS menyajikan pendanaan penelitian 2024–2025 pada tingkat institusi, tahun, kategori, sumber, program, fakultas, program studi, proyek, dan partisipasi dosen. Aplikasi dibangun dengan Vue 3, TypeScript, Pinia, dan ECharts serta membaca snapshot JSON yang telah divalidasi.
 
-Dokumentasi serah-terima lengkap tersedia di [`docs/README.md`](docs/README.md). Mulai dari [Ringkasan Eksekutif](docs/EXECUTIVE_SUMMARY.md), lalu baca [EDA](docs/EDA_RESEARCH_INCOME.md), [Metodologi](docs/METHODOLOGY.md), dan [Panduan Pembaruan Data](docs/DATA_UPDATE_GUIDE.md).
+Repository ini memuat aplikasi, pipeline pengolahan, hasil audit yang telah disanitasi, dan dokumentasi handover. Workbook sumber tidak disimpan di Git karena memuat data internal dan identitas personel.
 
-## Menjalankan
+## Snapshot saat ini
+
+| Indikator | Nilai |
+|---|---:|
+| Total Research Income | Rp53.214.620.193 |
+| Tracker/non-HIT | Rp46.545.945.693 |
+| HIT | Rp6.668.674.500 |
+| Komponen pendanaan | 917 |
+| Proyek teridentifikasi | 892 |
+| Tahun pelaporan | 2024–2025 |
+
+Total 2024 sebesar Rp28.184.773.665 dan total 2025 sebesar Rp25.029.846.528. Nilai 2025 turun 11,2%, terutama karena jumlah proyek berkurang dari 468 menjadi 424.
+
+## Cara membaca dashboard
+
+- Total institusi dihitung dengan menjumlahkan setiap komponen pendanaan satu kali.
+- Beberapa komponen dapat berasal dari proyek yang sama; total proyek tidak ditambahkan kembali setelah komponennya dihitung.
+- Proyek berbasis personel menggunakan atribusi fraksional agar proyek kolaboratif tidak dihitung penuh pada setiap fakultas.
+- Pendapatan laboratorium dan HIT dialokasikan langsung ke fakultas/program studi pemilik unit atau ajuan.
+- Dana HIT memengaruhi atribusi keuangan, sedangkan identitas ketua dan anggota HIT digunakan secara terpisah untuk menghitung partisipasi dosen.
+- Nilai atribusi personel adalah pembagian statistik untuk analisis, bukan pembayaran atau pendapatan pribadi dosen.
+- Pusat Studi tercatat pada sumber, tetapi tidak masuk agregat karena keputusan pengelola pada Tracker.
+- Snapshot bersifat statis dan hanya berubah setelah sumber diperbarui, diproses, serta divalidasi ulang.
+
+## Dokumentasi audit dan handover
+
+Mulai dari [`docs/README.md`](docs/README.md) untuk urutan baca lengkap. Dokumen utama:
+
+- [`docs/HANDOVER_SUMMARY.md`](docs/HANDOVER_SUMMARY.md): hasil analisis, metode, keputusan data, dan status akhir.
+- [`docs/EXECUTIVE_SUMMARY.md`](docs/EXECUTIVE_SUMMARY.md): ringkasan hasil untuk pengambil keputusan.
+- [`docs/EDA_RESEARCH_INCOME.md`](docs/EDA_RESEARCH_INCOME.md): distribusi, tren, konsentrasi, sumber, dan unit.
+- [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md): cara total dan atribusi dihitung.
+- [`docs/FINANCIAL_TRACEABILITY_GUIDE.md`](docs/FINANCIAL_TRACEABILITY_GUIDE.md): cara menelusuri angka dashboard ke komponen sumber.
+- [`docs/DECISION_REGISTER.md`](docs/DECISION_REGISTER.md): keputusan final mengenai identitas, Pusdi, HIT, laboratorium, dan proyek kolaboratif.
+- [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md): batas interpretasi dan hal yang masih perlu dijaga.
+
+Artefak audit yang sudah disanitasi berada di [`docs/audit/`](docs/audit/). Artefak tersebut tidak memuat nama dosen atau UniID.
+
+## Menjalankan aplikasi
 
 ```bash
 npm install
-npm run data:build
-npm run data:validate
 npm run dev
 ```
 
-Build produksi:
+Dashboard memakai snapshot tervalidasi di `public/data/`, sehingga workbook privat tidak diperlukan hanya untuk membuka aplikasi.
+
+Pemeriksaan dan build produksi:
 
 ```bash
-npm test
+npm run test
 npm run build
 npm run preview
 ```
 
 ## Memperbarui data
 
-`scripts/pipeline/refresh_all.py` membaca workbook privat dari `data/raw/`, menjalankan seluruh pipeline, dan menulis staging sebelum promosi ke `public/data/`. Jalankan validasi setelah setiap perubahan sumber. Panduan lengkap ada di [`docs/DATA_UPDATE_GUIDE.md`](docs/DATA_UPDATE_GUIDE.md).
+Pembaruan data hanya dilakukan oleh operator yang memiliki akses ke workbook privat dan file keputusan identitas. Tempatkan input pada `data/raw/` dan `data/reference/` sesuai [`docs/DATA_UPDATE_GUIDE.md`](docs/DATA_UPDATE_GUIDE.md), kemudian jalankan:
 
-Snapshot saat ini: 917 komponen, 892 proyek teridentifikasi, 1.279 relasi proyek–personel, dan Rp53.214.620.193 total dashboard.
+```bash
+npm run data:refresh-all -- --input-dir data/raw --reference-dir data/reference
+npm run data:validate
+npm run data:audit-financial
+```
 
-## Semantik penting
 
-- KPI institusi menjumlah komponen satu kali.
-- Fakultas/prodi menggunakan atribusi fraksional atau owner unit langsung.
-- Nilai proyek penuh bukan pendapatan pribadi.
-- HIT dan laboratorium tetap masuk total melalui owner unit yang tercatat.
-- Raafika pending-master tidak masuk populasi UniID master atau participation rate.
-- Snapshot bersifat statis, bukan waktu nyata.
 
-Lihat [`docs/README.md`](docs/README.md) untuk seluruh dokumentasi, EDA, checklist, dan keterbatasan.

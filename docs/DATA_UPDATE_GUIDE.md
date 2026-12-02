@@ -27,7 +27,7 @@ npm run build:refresh-data
 - Perbarui proses matching/override upstream, bukan `dashboard.json` manual.
 - Pastikan UniID, nama, fakultas, dan prodi dibandingkan kembali.
 - Pertahankan `APPROVED_PENDING_MASTER` jika mentor sudah menyetujui atribusi tetapi master resmi belum diperbarui.
-- Jangan memasukkan pending UniID ke denominator master atau participation rate.
+- Pisahkan populasi master resmi dari dosen yang masuk denominator melalui konfirmasi pengelola. Saat master diperbarui, pastikan identitas yang sama tidak dihitung dua kali.
 
 ## Jika HIT berubah
 

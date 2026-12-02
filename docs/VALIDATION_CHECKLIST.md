@@ -15,8 +15,9 @@
 - [ ] UniID unik tidak terduplikasi.
 - [ ] Nama, fakultas, dan prodi dibandingkan langsung dengan master.
 - [ ] Siti Zulaekah tetap `sz102`.
-- [ ] Raafika tetap `APPROVED_PENDING_MASTER`, `Rsd554`, FK, Kedokteran.
-- [ ] Pending-master tidak menambah populasi master/participation rate.
+- [ ] Raafika tetap `APPROVED_PENDING_MASTER`, `rsd554`, FK, Kedokteran sampai master resmi diperbarui.
+- [ ] Raafika masuk denominator dan pembilang partisipasi FK melalui konfirmasi pengelola, tetapi tetap dibedakan dari populasi master resmi.
+- [ ] Pembaruan master tidak menggandakan identitas yang sebelumnya masuk melalui konfirmasi pengelola.
 - [ ] Entitas mahasiswa/eksternal tanpa UniID tidak dihitung sebagai dosen.
 
 ## Struktur dan atribusi

@@ -1,5 +1,7 @@
 # Metodologi Penghitungan Research Income
 
+Nama field dan fungsi sistem dicantumkan agar perhitungan dapat ditelusuri ke pipeline. Mentor tidak perlu mengubahnya. Contohnya, `componentId` adalah kode unik komponen pendanaan, `projectId` adalah kode penghubung komponen ke proyek, `fractionalValue` adalah bagian nilai yang dialokasikan kepada personel, dan `unitShare` adalah proporsi yang dialokasikan kepada fakultas atau program studi.
+
 ## Basis penghitungan institusi
 
 Total Research Income dihitung dari **917 komponen pendanaan**, masing-masing satu kali. Hasilnya adalah **Rp53.214.620.193**, terdiri atas **Rp46.545.945.693 dari Tracker/non-HIT** dan **Rp6.668.674.500 dari HIT**.
@@ -10,7 +12,7 @@ Total institusi = Rp46.545.945.693 + Rp6.668.674.500
                   = Rp53.214.620.193
 ```
 
-`projectId` menghubungkan satu atau beberapa komponen ke proyek yang sama. Nilai proyek tidak dijumlahkan kembali setelah komponen masuk total institusi. Tabel relasi personel juga tidak menjadi basis penjumlahan total; tabel tersebut hanya membagi nilai ke fakultas, program studi, dan personel.
+Total institusi dihitung dengan menjumlahkan nilai setiap komponen pendanaan satu kali. `projectId` hanya menandai komponen yang berasal dari proyek yang sama; total proyek tidak ditambahkan lagi setelah seluruh komponennya dihitung. Contohnya, proyek dengan komponen Rp40 juta dan Rp60 juta menyumbang Rp100 juta ke total institusi. Tabel relasi personel juga tidak menambah total tersebut; tabel itu hanya membagi Rp100 juta ke fakultas, program studi, dan personel terkait.
 
 ## Atribusi proyek berbasis personel
 
@@ -61,11 +63,11 @@ Label sumber digunakan sesuai catatan provenance pada data. Label tersebut tidak
 
 Pipeline mencocokkan UniID, nama, fakultas, dan program studi terhadap `Master Data Author UMS`, lalu menerapkan workbook matching dan override historis yang sudah disetujui. UniID menjadi kunci identitas; nama saja tidak cukup untuk mengubah atribusi.
 
-Raafika berstatus `APPROVED_PENDING_MASTER` dengan pending UniID `Rsd554`, FK, dan Kedokteran. Atribusi **Rp15.000.000** masuk ke unit yang telah dikonfirmasi, tetapi tidak masuk populasi UniID resmi atau denominator partisipasi sampai master diperbarui.
+Raafika berstatus `APPROVED_PENDING_MASTER` dengan UniID terkonfirmasi `rsd554`, FK, dan Kedokteran. Atribusi **Rp15.000.000** masuk ke unit yang telah dikonfirmasi. Ia belum termasuk populasi master resmi, tetapi sudah masuk denominator dan pembilang partisipasi FK melalui daftar konfirmasi pengelola yang diaudit terpisah.
 
 ## Penggunaan angka di dashboard
 
-`baseMatch` memilih record berdasarkan tahun, kategori, sumber, program, dan bidang. `unitShare` menerapkan porsi fakultas atau program studi. `filteredValue` membentuk KPI, `groupWeighted` membentuk distribusi sumber/program, dan `annualBreakdown` membentuk grafik tahunan. Modal proyek menggunakan predicate yang sama agar rincian dan agregat tetap konsisten.
+Pemilihan record berdasarkan tahun, kategori, sumber, program, dan bidang dilakukan oleh fungsi `baseMatch`. Proporsi fakultas atau program studi diterapkan melalui `unitShare`. Nilai KPI dibentuk oleh `filteredValue`, distribusi sumber/program oleh `groupWeighted`, dan grafik tahunan oleh `annualBreakdown`. Nama fungsi dicantumkan untuk penelusuran teknis; prinsip auditnya adalah rincian proyek dan agregat memakai aturan filter serta atribusi yang sama.
 
 ## Presisi dan pembulatan
 

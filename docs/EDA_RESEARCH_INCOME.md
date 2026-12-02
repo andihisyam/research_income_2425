@@ -18,8 +18,6 @@ Pada level proyek, `subject`, `program`, `faculties`, dan `prodis` terisi untuk 
 
 Rata-rata proyek memiliki **1,03 komponen** dan **1,43 relasi personel**. Sebanyak **354 proyek atau 39,7%** melibatkan lebih dari satu personel, dan **76 proyek** melibatkan lebih dari satu fakultas. Skala kolaborasi ini menjelaskan mengapa nilai penuh proyek dan atribusi per unit harus dipisahkan.
 
-CSV relasi yang dipakai EDA mencatat **0 UniID** pada field existing-master, tetapi audit ulang langsung terhadap workbook master menghasilkan **491 kecocokan**, **8 identitas approved di luar master**, **1 pending-master**, dan **8 entri tanpa UniID dengan atribusi Rp0**. Angka 0 berasal dari field artefak yang tidak terisi dan tidak digunakan sebagai hasil matching handover; status yang dipakai adalah hasil audit ulang 491 kecocokan langsung.
-
 ## 2. Distribusi pendanaan
 
 ### 2.1 Nilai proyek
@@ -166,7 +164,7 @@ Snapshot memuat **487 person key matched unik** dan **1.279 relasi proyek–pers
 - Proyek dengan lebih dari satu fakultas pada relasi: 76.
 - `APPROVED_PENDING_MASTER`: 2 relasi pada dashboard, seluruhnya Raafika, nilai Rp15.000.000.
 
-Dua relasi `APPROVED_PENDING_MASTER` seluruhnya terkait Raafika dan membawa atribusi Rp15.000.000. Nilai tersebut masuk FK/Kedokteran, tetapi belum menaikkan jumlah UniID resmi.
+Dua relasi `APPROVED_PENDING_MASTER` seluruhnya terkait Raafika dan membawa atribusi Rp15.000.000. Nilai tersebut masuk FK/Kedokteran. Raafika belum menaikkan jumlah UniID pada master resmi, tetapi sudah diperhitungkan dalam denominator dan pembilang partisipasi FK melalui konfirmasi pengelola.
 
 ## 9. Tracker, HIT, dan konsolidasi
 

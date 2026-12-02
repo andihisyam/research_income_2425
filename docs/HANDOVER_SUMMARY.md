@@ -2,6 +2,24 @@
 
 Research Income 2024–2025 mencapai **Rp53.214.620.193**, terdiri atas **Rp46.545.945.693 dari Tracker/non-HIT** dan **Rp6.668.674.500 dari HIT**. Nilai tersebut berasal dari **892 proyek** dan **917 komponen**, serta telah direkonsiliasi melalui **1.570 baris alokasi** tanpa selisih dan tanpa dana tidak teralokasi. Handover ini memusatkan temuan, pembentukan angka, keputusan data yang memengaruhi atribusi, dan prosedur koreksi.
 
+## Cara membaca istilah teknis
+
+Nama field, fungsi, atau status sistem tetap dicantumkan agar hasil audit dapat ditelusuri ke pipeline. Mentor tidak perlu mengubah atau menjalankan bagian tersebut. Pada kemunculan pertama, istilah teknis dijelaskan dengan bahasa audit berikut:
+
+| Istilah | Arti dalam audit |
+|---|---|
+| `componentId` | Kode unik satu komponen pendanaan agar nilainya tidak dihitung dua kali. |
+| `projectId` | Kode yang menghubungkan satu atau beberapa komponen ke proyek yang sama. |
+| `baseline_value` | Nilai yang diakui dalam total Research Income. |
+| `fractionalValue` | Bagian nilai proyek yang dialokasikan secara statistik kepada satu personel. |
+| `unitShare` | Proporsi proyek yang dialokasikan kepada fakultas atau program studi. |
+| `ownerFaculty` / `ownerProdi` | Fakultas atau program studi yang secara langsung memiliki pendapatan. |
+| `sourceAmount` | Nilai penuh proyek yang melibatkan suatu unit. |
+| `reconstructedAmount` | Nilai yang benar-benar dialokasikan kepada unit di dashboard. |
+| `personKey` | Kode teknis untuk membedakan personel di dalam sistem. |
+| staging | Hasil sementara yang diperiksa sebelum dipublikasikan. |
+| historical regression | Pemeriksaan agar angka snapshot lama tidak berubah tanpa alasan yang disetujui. |
+
 ## Bab 1 — Temuan Utama EDA
 
 ### 1.1 Distribusi pendanaan
@@ -47,7 +65,7 @@ Industri hanya menyumbang **7,8%** nilai komponen melalui 58 proyek, tetapi medi
 
 Atribusi fakultas terbesar adalah **FT Rp13.891.817.488**, **FKIP Rp9.263.404.678**, dan **FF Rp5.513.624.413**. Selisih FT terhadap FKIP mencapai sekitar Rp4,63 miliar. Program Studi Farmasi menerima atribusi terbesar sebesar **Rp5.513.624.413**, sama dengan total FF pada snapshot. Angka unit memakai atribusi fraksional atau owner unit langsung, bukan nilai penuh seluruh proyek kolaboratif.
 
-Tracker/non-HIT bernilai **Rp46.545.945.693**, sedangkan HIT bernilai **Rp6.668.674.500 atau 12,5%** dari total konsolidasi. HIT dipetakan langsung ke fakultas dan program studi pemilik ajuan. Penambahannya mengubah komposisi sumber dan unit, tetapi tidak otomatis menambah jumlah dosen terlibat.
+Tracker/non-HIT bernilai **Rp46.545.945.693**, sedangkan HIT bernilai **Rp6.668.674.500 atau 12,5%** dari total konsolidasi. HIT tetap memengaruhi atribusi keuangan: seluruh `Dana Disetujui` dialokasikan langsung ke fakultas dan program studi pemilik ajuan. Identitas ketua dan anggota HIT digunakan secara terpisah untuk menghitung partisipasi dosen; dana HIT tidak dibagi ulang berdasarkan jumlah atau identitas anggota tim.
 
 ![Distribusi Tracker dan HIT](figure%20EDA/tracker_hit_distribution.png)
 
@@ -69,7 +87,7 @@ Total konsolidasi = Rp46.545.945.693 + Rp6.668.674.500
                  = Rp53.214.620.193
 ```
 
-Setiap komponen dihitung satu kali. `projectId` mengelompokkan komponen ke proyek, tetapi bukan unit penjumlahan kedua. Satu proyek dapat memiliki beberapa komponen dari sumber, program, tahun, atau kategori berbeda.
+Total institusi dihitung dengan menjumlahkan nilai setiap komponen pendanaan satu kali. `projectId` hanya digunakan untuk menandai komponen yang berasal dari proyek yang sama; total proyek tidak ditambahkan lagi ke total institusi. Contohnya, jika satu proyek memiliki komponen Rp40 juta dan Rp60 juta, kontribusinya terhadap total institusi adalah Rp100 juta, bukan Rp200 juta.
 
 ### 2.2 Tahun, kategori, sumber, dan program
 
@@ -125,17 +143,21 @@ Ledger memiliki **1.570 baris alokasi untuk 917 komponen**. Seluruh komponen mem
 
 ### Exception identitas
 
-**Raafika** tetap berstatus `APPROVED_PENDING_MASTER`, pending UniID `Rsd554`, fakultas **FK**, prodi **Kedokteran**, dengan atribusi **Rp15.000.000** pada dua proyek. Nominal tersebut boleh masuk FK dan Kedokteran, tetapi tidak masuk populasi resmi master dan tidak menaikkan denominator tingkat keterlibatan dosen.
+Terdapat lima dosen yang telah dikonfirmasi sebagai dosen UMS dan dimasukkan ke penghitungan partisipasi, tetapi belum tercantum dalam master 822 dosen yang digunakan sebagai sumber awal:
+
+| UniID | Nama | Fakultas | Perlakuan dalam snapshot |
+|---|---|---|---|
+| `rsd554` | Raafika Studiviani Dwi Binuko | FK | Masuk denominator dan pembilang partisipasi FK. Atribusi Rp15.000.000 pada dua proyek tetap masuk FK/Kedokteran dengan status `APPROVED_PENDING_MASTER`. |
+| `sik670` | Sri Indra Kurnia | FIK | Masuk denominator dan pembilang partisipasi FIK. |
+| `yi245` | Yeni Indriyani | FIK | Masuk denominator dan pembilang partisipasi FIK. |
+| `dju204` | Djumadi | FKIP | Masuk denominator dan pembilang partisipasi FKIP. |
+| `uei665` | Umar El Izzudin Kiat | FG | Masuk denominator dan pembilang partisipasi FG. |
+
+Kelima identitas tersebut tetap dibedakan dari populasi master resmi agar pembaruan master berikutnya tidak menyebabkan penghitungan ganda. Raafika dibahas lebih rinci karena selain memengaruhi partisipasi, identitasnya digunakan untuk mengalokasikan Rp15.000.000 dari dua proyek Tracker ke FK/Kedokteran. Empat identitas lainnya ditemukan pada proyek HIT sehingga pencocokan nama mereka hanya memengaruhi denominator dan pembilang partisipasi. Dana HIT tetap memengaruhi atribusi keuangan, tetapi seluruh nilainya sudah dialokasikan langsung ke fakultas dan program studi pemilik ajuan; nilainya tidak dibagi lagi berdasarkan identitas ketua atau anggota.
 
 **Siti Zulaekah** memakai UniID terkonfirmasi **`sz102`**.
 
-Audit terakhir melaporkan **491 kecocokan langsung**, **8 identitas approved di luar master**, **1 pending-master**, dan **8 entri tanpa UniID** dengan nilai atribusi **Rp0**. Hubungan `personKey` ke UniID belum tersimpan sebagai field eksplisit di `dashboard.json`; audit identitas tetap menggunakan CSV relasi dan workbook master.
-
-### Ketidaksesuaian angka 0 versus 491 UniID
-
-EDA mencatat **0 UniID existing master pada CSV relasi**, sedangkan audit identitas menemukan **491 direct master matches**. Angka 0 berasal dari field existing-master yang kosong pada artefak CSV EDA; angka 491 berasal dari pencocokan ulang UniID, nama, fakultas, dan prodi terhadap workbook master resmi. Intermediate `data/processed/phase3/` tidak tersedia saat pemeriksaan, sehingga artefak EDA asal tidak dapat direkonstruksi ulang pada checkout tersebut.
-
-Status handover menggunakan **491 kecocokan langsung**. Angka 0 tetap dicatat sebagai ketidaksesuaian artefak EDA, bukan sebagai bukti bahwa tidak ada identitas yang cocok. Generator EDA perlu ditinjau pada pembaruan analisis berikutnya.
+Audit terakhir melaporkan **491 kecocokan langsung**, **8 identitas approved di luar master**, **1 pending-master**, dan **8 entri tanpa UniID** dengan nilai atribusi **Rp0**. Field `uniID` kini tersedia pada objek personel di `dashboard.json`; CSV relasi dan workbook master tetap menjadi bukti utama untuk audit identitas.
 
 ## Bab 4 — Panduan Koreksi dan Pembaruan
 
@@ -143,7 +165,7 @@ Semua koreksi harus dilakukan pada workbook sumber atau reference file yang berw
 
 | Skenario | Kondisi saat ini | File yang diperbarui | Tindakan wajib | Dampak keuangan/pelaporan | Validasi |
 |---|---|---|---|---|---|
-| Raafika masuk master resmi | Masih `APPROVED_PENDING_MASTER` | `data/raw/Master Data Author UMS.xlsx` | Tambahkan/verifikasi UniID resmi, lalu tinjau override `data/reference/approved_pending_master_overrides.json`. | Status identitas dan denominator dapat berubah; Rp15 juta tidak boleh hilang dari FK/Kedokteran. Total institusi tetap kecuali sumber berubah. | Master reconciliation, full refresh, baseline/impact review. |
+| Raafika masuk master resmi | Masih `APPROVED_PENDING_MASTER`, tetapi sudah dihitung melalui konfirmasi pengelola | `data/raw/Master Data Author UMS.xlsx` | Tambahkan/verifikasi UniID resmi, lalu tinjau override agar tidak terjadi hitung ganda. | Status berubah menjadi tercatat resmi; denominator dan pembilang tidak seharusnya berubah karena sudah diperhitungkan. Rp15 juta tetap di FK/Kedokteran. | Master reconciliation, full refresh, duplicate-person review. |
 | Dosen pindah fakultas/prodi | Mapping organisasi berubah | `data/raw/Master Data Author UMS.xlsx` dan, bila relevan, `data/raw/pembersihan_data_dosen.xlsx` | Perbarui sumber berwenang dan cek UniID yang sama. | Atribusi fakultas/prodi dapat berubah; total institusi seharusnya tetap. | `data:refresh-all`, audit ledger, bandingkan faculty/prodi. |
 | Nama atau UniID salah | Identity mapping tidak sesuai | Workbook master atau `data/reference/user_confirmed_name_overrides.csv` | Koreksi sumber/override yang disetujui; jangan mengganti personKey di JSON. | Dapat memindahkan atribusi antar-personel/unit; total institusi tetap bila component mapping tidak berubah. | Reconcile master, cek status matched, financial audit. |
 | Nilai proyek berubah | Nominal sumber salah | `data/raw/Research_Income_Tracker_2024_2025.xlsx` | Koreksi baris sumber dan pertahankan identifier proyek/komponen. | Total tahun, sumber, kategori, program, proyek, dan unit terkait berubah sesuai komponen. | Input validation, integrity, financial traceability, regression review. |
@@ -151,7 +173,7 @@ Semua koreksi harus dilakukan pada workbook sumber atau reference file yang berw
 | HIT diperbarui | Ajuan, status, atau Dana Disetujui berubah | `data/raw/data mybima.xlsx` | Perbaiki sheet `1_Ajuan`, tahun, status, nominal, dan owner unit. | Total HIT, total konsolidasi, program HIT, dan owner fakultas/prodi dapat berubah; tidak otomatis mengubah dosen. | Input validation, HIT validation, financial audit. |
 | Sumber/kategori dikoreksi | Label funding source atau Industri/Non-Industri salah | Workbook tracker yang memuat baris komponen | Perbaiki field authoritative, bukan JSON. | Total institusi tetap bila nominal sama; distribusi sumber/kategori berubah. | Category/source reconciliation dan EDA review. |
 | Kepemilikan laboratorium berubah | Owner unit tidak sesuai | Workbook tracker atau sumber laboratorium terkait | Perbaiki owner fakultas/prodi pada sumber yang berwenang. | Total institusi tetap; atribusi laboratorium dan fakultas/prodi berpindah. | Owner-unit check dan ledger comparison. |
-| Identitas tak cocok menjadi terkonfirmasi | Saat ini unresolved/external | Master resmi atau approved override di `data/reference/` | Dokumentasikan keputusan dan UniID; jangan mengarang matching dari nama saja. | Atribusi personel dapat berpindah; denominator hanya berubah bila masuk master resmi. | Reconcile master, identity audit, financial audit. |
+| Identitas tak cocok menjadi terkonfirmasi | Saat ini unresolved/external | Master resmi atau approved override di `data/reference/` | Dokumentasikan keputusan dan UniID; jangan mengarang matching dari nama saja. | Atribusi personel dapat berpindah; denominator berubah hanya jika identitas masuk master resmi atau disetujui secara eksplisit sebagai tambahan terkonfirmasi. | Reconcile master, identity audit, financial audit. |
 
 ### Perintah pembaruan yang diverifikasi
 
@@ -227,15 +249,7 @@ Participation rate dihitung sebagai: `dosen unik terlibat ÷ total dosen aktif p
 
 Denominator berasal dari `Master Data Author UMS.xlsx` (822 dosen aktif). Di luar itu, terdapat dosen yang dikonfirmasi user sebagai dosen UMS tetapi belum tercantum di master. Dosen-dosen ini **ditambahkan ke denominator** (dan juga ke pembilang bila terlibat di proyek), karena kehadiran mereka di HIT/Tracker merupakan bukti nyata bahwa mereka adalah dosen UMS. Penambahan ini didokumentasikan di `data/reference/user_confirmed_name_overrides.csv` (kolom `Fakultas`) dan di file audit `data/processed/hit_participation_audit/synthetic_denominator_additions.json`.
 
-Dosen yang masuk denominator melalui jalur ini (tidak ada di master 822):
-
-| UniID  | Nama                       | Fakultas | Keterangan                            |
-|--------|----------------------------|----------|---------------------------------------|
-| rsd554 | Raafika Studiviani Dwi Binuko | FK    | Prodi Pendidikan Dokter               |
-| sik670 | Sri Indra Kurnia           | FIK      | Prodi Kesehatan Masyarakat            |
-| yi245  | Yeni Indriyani             | FIK      | Prodi Kesehatan Masyarakat            |
-| dju204 | Djumadi                    | FKIP     | Prodi Magister Administrasi Pendidikan|
-| uei665 | Umar El Izzudin Kiat       | FG       | Prodi Geografi                        |
+Lima dosen yang masuk melalui jalur konfirmasi di luar master telah dirinci pada **Bab 3 — Exception identitas**. Bagian ini hanya menunjukkan dampaknya terhadap denominator dan hasil partisipasi.
 
 Dampak per fakultas (denominator lama → baru):
 
@@ -265,9 +279,14 @@ Dampak per fakultas (denominator lama → baru):
 
 HIT menyumbang 70 dosen baru (tidak ada di Tracker), dengan 274 dosen HIT terverifikasi dari 178 proyek. Total dosen unik yang terlibat: **557** (487 Tracker + 70 tambahan dari HIT).
 
-**Prinsip penting — denominator dan partisipasi HIT:**
+**Prinsip penting — keuangan dan partisipasi HIT:**
 
-Atribusi keuangan HIT menggunakan `ownerFaculty` (unit pemilik ajuan). Ini tidak berubah. Yang bertambah hanya sisi partisipasi: identitas ketua dan anggota HIT dicocokkan ke master untuk menghitung dosen yang terlibat, terpisah dari uang. Jadi satu dosen HIT dapat menaikkan participation rate fakultasnya tanpa mengubah satu rupiah pun di atribusi keuangan.
+Data HIT dipakai untuk dua penghitungan yang terpisah:
+
+1. **Atribusi keuangan:** seluruh `Dana Disetujui` masuk ke `ownerFaculty` dan `ownerProdi`, yaitu unit pemilik ajuan yang tercatat pada sumber. Sebagai contoh, proyek HIT Rp40 juta milik FIK menambah atribusi FIK sebesar Rp40 juta.
+2. **Partisipasi dosen:** identitas ketua dan anggota dicocokkan untuk menentukan dosen unik yang terlibat. Menemukan atau mengoreksi satu anggota dapat mengubah pembilang dan denominator partisipasi fakultasnya, tetapi tidak membagi ulang Rp40 juta tadi.
+
+Pemisahan ini menjaga nilai HIT tetap mengikuti unit pemilik resmi sekaligus memungkinkan keterlibatan dosen dihitung. Karena itu, empat dosen yang dikonfirmasi di luar master melalui proyek HIT memengaruhi statistik partisipasi, sedangkan nominal HIT tetap berada pada unit pemilik ajuan.
 
 **Dosen non-UMS yang dikecualikan:**
 
@@ -281,9 +300,11 @@ Danang Tunjung Laksono (`USER-DANANG-TUNJUNG-LAKSONO`) dikonfirmasi sebagai dose
 - Direct-owner attribution dipakai untuk laboratorium dan HIT.
 - Nilai penuh proyek tidak boleh dijumlahkan ulang per fakultas atau personel.
 
-### Input privat yang diperlukan untuk reproduksi
+### Bukti audit dan reproduksi teknis
 
-Workbook dan reference berikut tidak disimpan di repository karena privasi:
+Mentor dapat mengaudit angka, aturan, pengecualian, dan jejak sumber melalui workbook yang diberikan bersama ledger, tabel rekonsiliasi, contoh perhitungan, dan register keputusan di repository. CSV, JSON, serta tabel hasil olahan adalah artefak audit, bukan sumber data baru dan tidak perlu diedit mentor.
+
+Reproduksi teknis pipeline dari awal merupakan pemeriksaan tambahan bagi operator sistem. Proses tersebut memerlukan input privat berikut:
 
 - `Research_Income_Tracker_2024_2025.xlsx`;
 - `pembersihan_data_dosen.xlsx`;
@@ -291,7 +312,7 @@ Workbook dan reference berikut tidak disimpan di repository karena privasi:
 - `data mybima.xlsx`;
 - tiga file override historis di `data/reference/`.
 
-Pipeline telah diuji melalui staging. Reproduksi penuh memerlukan workbook privat, dependency Python, dan file override yang sama; tanpa ketiganya, snapshot approved tidak dapat dibangun ulang secara identik.
+Pipeline telah diuji melalui staging. Mentor tidak perlu menjalankan reproduksi teknis untuk menyetujui hasil audit. Jika operator ingin membangun ulang snapshot secara identik, seluruh workbook privat, dependency Python, dan file keputusan historis yang sama tetap diperlukan.
 
 ### Dua versi sumber data Research Income
 
@@ -330,46 +351,16 @@ Tidak ada perubahan kode yang diperlukan — konfigurasi sepenuhnya ada di file 
 
 ### Catatan teknis yang sudah diselesaikan
 
-Berikut adalah isu-isu yang sebelumnya tercatat dan kini sudah ditutup:
+Bagian ini hanya mencatat hasil akhir pemeriksaan. Riwayat percobaan dan debugging tidak diperlukan untuk menilai snapshot yang diserahkan.
 
-1. **Perbedaan angka matching EDA** — SELESAI. Angka lama (488) pada `matching_coverage.csv` adalah hasil fase matching sebelum integrasi HIT dan verifikasi identitas tambahan. Angka tersebut konsisten dengan pipeline pada saat itu. Setelah integrasi HIT, jumlah dosen unik terlibat naik menjadi 557 (487 Tracker + 70 tambahan HIT). Tidak ada inkonsistensi nyata; angka berbeda karena snapshot berbeda waktu.
+| Pemeriksaan | Hasil akhir | Dampak ke angka | Tindakan mentor |
+|---|---|---|---|
+| Konsolidasi identitas Tracker dan HIT | Terdapat 557 dosen unik terlibat: 487 dari Tracker dan 70 tambahan dari HIT. | Mengubah jumlah dosen terlibat, tidak mengubah total pendanaan. | Tidak ada. |
+| Dosen UMS yang belum tercantum pada master awal | Lima dosen telah dikonfirmasi dan diperhitungkan pada fakultas masing-masing. | Mengubah denominator dan tingkat partisipasi, tidak mengubah total institusi. | Perbarui master resmi ketika memungkinkan. |
+| Personel non-UMS | Danang Tunjung Laksono dan Fery Indra Kurniawan dikeluarkan dari denominator dan partisipasi UMS. | Tidak memengaruhi total Research Income karena proyek terkait berasal dari Pusdi yang tidak masuk agregat. | Tidak ada selama kebijakan Pusdi tetap berlaku. |
+| Entri tanpa UniID | Entri yang belum terkonfirmasi berasal dari proyek yang tidak masuk agregat dan memiliki atribusi keuangan Rp0. | Tidak memengaruhi total Research Income. | Verifikasi kembali hanya jika kebijakan agregasi berubah. |
+| Hubungan personel dengan UniID | Field `uniID` telah tersedia pada setiap person object; nilai kosong menandai personel yang belum cocok. | Memudahkan audit identitas tanpa mengubah angka. | Tidak ada. |
+| Judul proyek serupa | Kelompok judul yang diperiksa merupakan proyek berbeda atau label generik untuk record sumber yang berbeda. | Tidak ada dana yang dihapus sebagai duplikat. | Tidak ada. |
+| Pusat Studi | Sebanyak 13 proyek senilai Rp2.110.540.344 tercatat, tetapi tidak masuk agregat berdasarkan keputusan pengelola. | Total resmi tetap Rp53.214.620.193. | Konfirmasi hanya jika kebijakan Pusdi akan diubah. |
 
-2. **Dosen dikonfirmasi user tetapi belum di master resmi** — SELESAI. Lima dosen dikonfirmasi oleh user sebagai dosen UMS aktif tetapi tidak tercantum di `Master Data Author UMS.xlsx` (822 entri):
-
-   | UniID  | Nama                          | Fakultas | Keterangan                            |
-   |--------|-------------------------------|----------|---------------------------------------|
-   | rsd554 | Raafika Studiviani Dwi Binuko | FK       | Prodi Pendidikan Dokter               |
-   | sik670 | Sri Indra Kurnia              | FIK      | Prodi Kesehatan Masyarakat            |
-   | yi245  | Yeni Indriyani                | FIK      | Prodi Kesehatan Masyarakat            |
-   | dju204 | Djumadi                       | FKIP     | Prodi Magister Administrasi Pendidikan|
-   | uei665 | Umar El Izzudin Kiat          | FG       | Prodi Geografi                        |
-
-   Semua sudah masuk denominator dan pembilang participation rate masing-masing fakultas. Ketika master Excel diperbarui dan mencantumkan mereka secara resmi, tidak ada perubahan angka yang diperlukan — pipeline sudah memperhitungkannya.
-
-   Dua orang yang awalnya dikira dosen UMS ternyata bukan:
-
-   **Danang Tunjung Laksono** (dosen Universitas Slamet Riyadi) muncul di 2 proyek:
-
-   | Proyek     | Funder                   | Nilai Proyek      | Rekan UMS di tim                                                                 |
-   |------------|--------------------------|-------------------|----------------------------------------------------------------------------------|
-   | P3R-0362   | USAID                    | Rp1.083.486.364   | Yayah Khisbiyah (Fapsi), M. Thoyibi (FKIP), Sri Lestari (Fapsi), Ahmad Muhibbin (FKIP), + 5 lainnya |
-   | P3R-0721   | Templeton Religion Trust | Rp213.400.000     | Tim yang sama                                                                    |
-
-   Kedua proyek memiliki `baseline_value: 0` — artinya **tidak masuk hitungan total Research Income UMS**. Bukan karena datanya tidak ada: nilai asli tercatat di Tracker (P3R-0362 Rp1.083.486.364, P3R-0721 Rp213.400.000), tetapi kolom `Masuk Aggregated?` di Tracker Excel diisi **Tidak** oleh pengelola dengan catatan *"Pusdi bernilai 0 pada Aggregated 2024"*. Ini adalah keputusan kebijakan — Pusat Studi (Pusdi) memang tidak dimasukkan ke agregat Research Income. Pipeline membaca keputusan tersebut dengan benar. Oleh karena itu, fractional Danang yang diredistribusi ke 9 rekan UMS-nya adalah Rp0 ÷ 9 = Rp0. Tidak ada uang yang berpindah secara numerik. Danang sudah dikecualikan dari denominator dan participation rate UMS.
-
-   **Fery Indra Kurniawan / fik492** (dosen Universitas Muhammadiyah Madiun) muncul di 2 proyek:
-
-   | Proyek     | Funder                                              | Nilai Proyek  | Rekan UMS di tim                                                |
-   |------------|-----------------------------------------------------|---------------|-----------------------------------------------------------------|
-   | P3R-0358   | Badan Riset dan Inovasi Daerah Kota Surakarta       | Rp70.000.000  | Anton Agus Setyawan (FEB), Farid Adi Prasetya (FEB), Sidiq Permono Nugroho (FEB) |
-   | P3R-0723   | BPPRIDK Karanganyar                                 | Rp70.000.000  | Tim yang sama                                                   |
-
-   Sama seperti Danang, kedua proyek ini juga `baseline_value: 0`. Nilai aslinya tercatat di Tracker (masing-masing Rp70.000.000), tetapi juga bersumber dari Pusdi sehingga kolom `Masuk Aggregated?` diisi **Tidak** — tidak masuk total Research Income UMS. Fractional Fery yang diredistribusi ke 3 rekan FEB-nya adalah Rp0 ÷ 3 = Rp0. Fery sudah dikecualikan dari denominator dan participation rate UMS.
-
-3. **Entri tanpa UniID** — SELESAI. Enam belas entri unmatched semuanya berasal dari proyek bernilai Rp0 (baseline_value: 0), tidak masuk total research income, dan tidak ada atribusi keuangan yang terpengaruh. Tidak ada tindakan yang diperlukan.
-
-4. **personKey tidak terhubung ke UniID di JSON** — SELESAI. Field `uniID` sekarang tersedia langsung pada setiap person object di `dashboard.json`, baik dari Tracker maupun HIT. Untuk dosen tidak tercocok, field ini berisi string kosong. File ini bersifat sementara untuk keperluan audit mentor; setelah selesai, akses ke file produksi dapat dibatasi.
-
-5. **Duplikat proyek lintas sumber** — DITUTUP SEBAGAI FALSE ALARM. Pemeriksaan manual terhadap 11 grup judul kembar menunjukkan semuanya adalah proyek berbeda yang kebetulan memiliki judul serupa atau generik. Contoh: 12 proyek berjudul "Pendapatan dari Penelitian Pengguna" adalah baris-baris sumber yang tidak memiliki judul asli sehingga mendapat judul generik dari pipeline — nilainya berbeda-beda dan berasal dari sumber berbeda. Tidak ada duplikat dana yang perlu dihapus.
-
-Status saat ini konsisten pada total institusi, tahun, kategori, sumber, program, laboratorium, HIT, proyek, alokasi unit, denominator, dan participation rate. Semua isu teknis telah diselesaikan.
+Rincian keputusan identitas dan pengecualian tersedia di [Register Keputusan Audit](DECISION_REGISTER.md). Status saat ini konsisten pada total institusi, tahun, kategori, sumber, program, laboratorium, HIT, proyek, alokasi unit, denominator, dan tingkat partisipasi.

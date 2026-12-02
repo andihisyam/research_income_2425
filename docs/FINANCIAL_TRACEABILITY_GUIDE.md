@@ -66,7 +66,7 @@ Komponen `HIT-4093.0-DANA` bernilai **Rp38.424.500**. Seluruh nilai dialokasikan
 
 ### Pending-master
 
-Dua relasi Raafika pada `P3R-0015` dan `P3R-0114` menghasilkan atribusi total **Rp15.000.000** ke FK/Kedokteran. Status `APPROVED_PENDING_MASTER` mempertahankan nilai tersebut pada unit, tetapi `Rsd554` belum dihitung sebagai UniID master atau denominator partisipasi.
+Dua relasi Raafika pada `P3R-0015` dan `P3R-0114` menghasilkan atribusi total **Rp15.000.000** ke FK/Kedokteran. Status `APPROVED_PENDING_MASTER` mempertahankan nilai tersebut pada unit. UniID `rsd554` belum tercantum pada master resmi, tetapi sudah masuk denominator dan pembilang partisipasi FK melalui konfirmasi pengelola.
 
 ## Koreksi data dan dampaknya
 
